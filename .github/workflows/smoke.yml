@@ -24,6 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:unit
+      # Seeded replays (test/replay): layouts, goblin fights and Kavik bouts against stored snapshots.
+      - run: npm run test:replay
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       # Same runner as the nightly set, so the suites get the CI stretch (test/slow.mjs) and one retry.
