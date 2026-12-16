@@ -1,0 +1,139 @@
+{
+  "name": "floor26-sneak",
+  "seed": 2626,
+  "run": 26,
+  "floor": 26,
+  "style": "shooter",
+  "outcome": "fell",
+  "seconds": 12.87,
+  "player": {
+    "hp": 0,
+    "damageTaken": 13,
+    "hitsTaken": 2,
+    "slowed": 0,
+    "swings": 0,
+    "cutsLanded": 0,
+    "boltsShot": 6,
+    "boltsLanded": 3,
+    "boltsTurned": 3,
+    "stolen": 0,
+    "kills": [],
+    "said": {
+      "turns": 3
+    },
+    "at": [
+      401.32,
+      22.7
+    ]
+  },
+  "goblins": [
+    {
+      "name": "Fen, Shaman",
+      "behaviour": "trapper",
+      "role": "shaman",
+      "hp": 14,
+      "state": "idle",
+      "hpLeft": 14,
+      "at": [
+        389,
+        7
+      ]
+    },
+    {
+      "name": "Imp, Shaman",
+      "behaviour": "thief",
+      "role": "shaman",
+      "hp": 22,
+      "state": "idle",
+      "hpLeft": 22,
+      "at": [
+        391,
+        7
+      ]
+    },
+    {
+      "name": "Brack",
+      "behaviour": "trapper",
+      "role": "none",
+      "hp": 17,
+      "state": "idle",
+      "hpLeft": 17,
+      "at": [
+        393,
+        7
+      ]
+    },
+    {
+      "name": "Grub",
+      "behaviour": "ambusher",
+      "role": "none",
+      "hp": 14,
+      "state": "hidden",
+      "hpLeft": 14,
+      "at": [
+        395,
+        7
+      ]
+    },
+    {
+      "name": "Grub, Shelf-lurker",
+      "behaviour": "rusher",
+      "role": "dropper",
+      "hp": 17,
+      "state": "hidden",
+      "hpLeft": 17,
+      "at": [
+        401,
+        -17
+      ]
+    },
+    {
+      "name": "Brack, Shelf-lurker",
+      "behaviour": "rusher",
+      "role": "dropper",
+      "hp": 17,
+      "state": "hidden",
+      "hpLeft": 17,
+      "at": [
+        403,
+        -17
+      ]
+    },
+    {
+      "name": "Tuck",
+      "behaviour": "coward",
+      "role": "none",
+      "hp": 17,
+      "state": "idle",
+      "hpLeft": 17,
+      "at": [
+        403,
+        13
+      ]
+    },
+    {
+      "name": "Imp, Pot-lid Guard",
+      "behaviour": "skirmisher",
+      "role": "guard",
+      "hp": 30,
+      "state": "chase",
+      "hpLeft": 21,
+      "at": [
+        405.29,
+        13.76
+      ]
+    },
+    {
+      "name": "Nettle, Captain",
+      "behaviour": "leader",
+      "role": "captain",
+      "hp": 22,
+      "state": "idle",
+      "hpLeft": 22,
+      "at": [
+        389,
+        -1
+      ]
+    }
+  ]
+}

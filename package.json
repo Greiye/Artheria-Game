@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "knip": "npx -y knip@5 --include exports,files",
     "test:unit": "vitest run test/unit",
+    "test:replay": "vitest run test/replay",
+    "replay:update": "vitest run test/replay -u",
     "test:e2e": "node scripts/e2e-run.mjs"
   },
   "dependencies": {

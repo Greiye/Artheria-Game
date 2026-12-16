@@ -4,13 +4,13 @@ import { pixelTexture } from '../tex/pixel';
 import type { Collider } from '../world/index';
 import { BUILDING_POOL, prefabMeshes } from '../world/buildings';
 import { prefabColliders, ruinOf } from '../world/prefab';
-import { generate, isFloor, N, CELL, mulberry32, type Layout, type Room, type Theme } from './gen';
+import { generate, isFloor, walkableAt, N, CELL, ORIGIN_X, ORIGIN_Z, mulberry32, type Layout, type Room, type Theme } from './gen';
 
 // B15 in Three.js: the seeded dungeon under the Ruined Library, built 400 m east of the glade (past the
 // camera's far plane, so the two never draw together). Painted light like the figures: tiles are unlit,
 // and each one's brightness comes from nearby torches plus a little wall occlusion, stored in instance
 // colours. Five draw calls: floor, walls, ceiling, torches, props.
-const ORIGIN = new THREE.Vector3(400, 0, 0);
+const ORIGIN = new THREE.Vector3(ORIGIN_X, 0, ORIGIN_Z);
 export const THEME: Record<Theme, { floor: string; wall: string; torch: string; liquid: string; fog: string }> = {
   Ancient: { floor: '#C9B48A', wall: '#B8A07A', torch: '#FFB347', liquid: '#3F7FB0', fog: '#1A1510' },
   Frost: { floor: '#AFC4D6', wall: '#9FB4C8', torch: '#9FE8FF', liquid: '#BFEFFF', fog: '#0E1620' },
@@ -184,13 +184,7 @@ export class Dungeon {
   }
   /** Floor (not rock) at world (x, z), with a little margin from the walls. */
   walkable(x: number, z: number, margin = 0.3): boolean {
-    const L = this.layout;
-    if (!L) return false;
-    for (const [mx, mz] of [[margin, 0], [-margin, 0], [0, margin], [0, -margin]]) {
-      const cx = Math.floor((x + mx - ORIGIN.x) / CELL + N / 2), cy = Math.floor((z + mz - ORIGIN.z) / CELL + N / 2);
-      if (!isFloor(L, cx, cy)) return false;
-    }
-    return true;
+    return !!this.layout && walkableAt(this.layout, x, z, margin);
   }
   /** B48: index of the room the world point (x, z) stands in, or -1 in a corridor. */
   roomOf(x: number, z: number): number {

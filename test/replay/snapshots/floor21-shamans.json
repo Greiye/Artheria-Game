@@ -1,0 +1,128 @@
+{
+  "name": "floor21-shamans",
+  "seed": 2121,
+  "run": 21,
+  "floor": 21,
+  "style": "brawler",
+  "outcome": "fell",
+  "seconds": 6,
+  "player": {
+    "hp": 0,
+    "damageTaken": 12,
+    "hitsTaken": 3,
+    "slowed": 3,
+    "swings": 0,
+    "cutsLanded": 0,
+    "boltsShot": 0,
+    "boltsLanded": 0,
+    "boltsTurned": 0,
+    "stolen": 0,
+    "kills": [],
+    "said": {
+      "drops": 1,
+      "snare": 3
+    },
+    "at": [
+      388.65,
+      -10.87
+    ]
+  },
+  "goblins": [
+    {
+      "name": "Dob",
+      "behaviour": "skirmisher",
+      "role": "none",
+      "hp": 14,
+      "state": "chase",
+      "hpLeft": 14,
+      "at": [
+        381.84,
+        -11.66
+      ]
+    },
+    {
+      "name": "Scab, Pot-lid Guard",
+      "behaviour": "archer",
+      "role": "guard",
+      "hp": 14,
+      "state": "chase",
+      "hpLeft": 14,
+      "at": [
+        381.94,
+        -11.06
+      ]
+    },
+    {
+      "name": "Fen, Shelf-lurker",
+      "behaviour": "rusher",
+      "role": "dropper",
+      "hp": 10,
+      "state": "chase",
+      "hpLeft": 10,
+      "at": [
+        385.33,
+        -11.17
+      ]
+    },
+    {
+      "name": "Nettle",
+      "behaviour": "trapper",
+      "role": "none",
+      "hp": 19,
+      "state": "back",
+      "hpLeft": 19,
+      "at": [
+        386.2,
+        -11.09
+      ]
+    },
+    {
+      "name": "Scab, Shelf-lurker",
+      "behaviour": "skirmisher",
+      "role": "dropper",
+      "hp": 12,
+      "state": "hidden",
+      "hpLeft": 12,
+      "at": [
+        395,
+        -11
+      ]
+    },
+    {
+      "name": "Skree, Pot-lid Guard",
+      "behaviour": "ambusher",
+      "role": "guard",
+      "hp": 19,
+      "state": "hidden",
+      "hpLeft": 19,
+      "at": [
+        397,
+        -11
+      ]
+    },
+    {
+      "name": "Moll the Dandy",
+      "behaviour": "archer",
+      "role": "none",
+      "hp": 19,
+      "state": "idle",
+      "hpLeft": 19,
+      "at": [
+        409,
+        -9
+      ]
+    },
+    {
+      "name": "Mire, Shaman",
+      "behaviour": "skirmisher",
+      "role": "shaman",
+      "hp": 14,
+      "state": "idle",
+      "hpLeft": 14,
+      "at": [
+        411,
+        -9
+      ]
+    }
+  ]
+}
