@@ -2,6 +2,10 @@
 
 Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSION`.
 
+## Lore bundle adapter (Mike 2026-12-16)
+
+- `src/loreAdapter.ts` converts the library (books and artifacts) and `content/items.json` to and from lore bundle v1, the lore format shared with the TTRPG Session Tool, MLLM-Texttale and the lore repo (Greiye/lore-schema, vendored as `src/loreSchema.ts`). Converter only: nothing in play, the town or saves uses it yet. Test `test/unit/loreAdapter.test.ts`.
+
 ## Table pages (Mike 2026-11-19)
 
 - New folder `content/table/` for lore pushed from the TTRPG Session Tool's Lore tab (NPCs, places, items from play). The tool also pulls `content/lore/` and `content/artifacts/` into its Lore tab, read only. The library build does not read `content/table/`.
