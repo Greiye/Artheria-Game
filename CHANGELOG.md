@@ -2,6 +2,13 @@
 
 Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSION`.
 
+## Prefab buildings (Mike 2026-12-16)
+
+- `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's `feat/grid-wards` starter set: burgh row house, burgh tenement, watch house). The format is that branch's proposal and not final yet. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
+- Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
+- Dungeon: the biggest plain hall may hold the ruin of one, cut to low walls you can climb, with a metre of walkway round it.
+- Add a building: drop its `.building.json` into `content/buildings/`. Test `test/unit/prefab.test.ts`.
+
 ## Lore bundle adapter (Mike 2026-12-16)
 
 - `src/loreAdapter.ts` converts the library (books and artifacts) and `content/items.json` to and from lore bundle v1, the lore format shared with the TTRPG Session Tool, MLLM-Texttale and the lore repo (Greiye/lore-schema, vendored as `src/loreSchema.ts`). Converter only: nothing in play, the town or saves uses it yet. Test `test/unit/loreAdapter.test.ts`.
