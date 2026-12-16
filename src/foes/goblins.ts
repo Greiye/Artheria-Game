@@ -196,6 +196,9 @@ export class Goblins {
     else if (item === 'shield' || item === 'buckler') { f.st.block = true; if (item === 'shield') f.st.armour += 1; }
     f.v = { ...f.v, display: `${f.v.display}, with ${label}` }; f.root.name = 'goblin:' + f.v.display; drawTag(f);
   }
+  /** Every chance roll the goblins make (pot lids, aim, damage dice, a doused torch). The game leaves it as
+   *  Math.random; the seeded replays (test/replay) hand in a seeded one so a fight plays out the same every time. */
+  rng: () => number = Math.random;
   /** Band 5: what the player has been hitting them with this run. */
   habits = { sword: 0, bolt: 0 };
   /** Seconds the player has been moving; the mimic copies a dodge. */
@@ -277,7 +280,7 @@ export class Goblins {
   shoot(f: Foe, dmg: number, dir: THREE.Vector3): boolean {
     if (f.state === 'dead') return false;
     const fwd = this.tmp.set(Math.sin(f.root.rotation.y), 0, Math.cos(f.root.rotation.y));
-    if (f.st.block && fwd.dot(dir) < -0.5 && Math.random() < 0.5) { this.w.say(`${f.v.display} turns the bolt with a pot lid.`); this.alert(f); return false; }
+    if (f.st.block && fwd.dot(dir) < -0.5 && this.rng() < 0.5) { this.w.say(`${f.v.display} turns the bolt with a pot lid.`); this.alert(f); return false; }
     f.hp -= Math.max(1, dmg * 3 - f.st.armour);
     f.caught++;
     drawTag(f);
@@ -298,7 +301,7 @@ export class Goblins {
       if (d - r > reach || (d > 0.3 && (dx * fwd.x + dz * fwd.z) / d < cosArc)) continue;
       if (d > 1e-4) dir.set(dx / d, 0, dz / d); else dir.copy(fwd);
       const facing = this.tmp.set(Math.sin(f.root.rotation.y), 0, Math.cos(f.root.rotation.y));
-      if (f.st.block && !heavy && facing.dot(dir) < -0.5 && Math.random() < 0.35) { this.w.say(`${f.v.display} catches the blade on a pot lid.`); this.alert(f); f.hurtT = 0.05; continue; }
+      if (f.st.block && !heavy && facing.dot(dir) < -0.5 && this.rng() < 0.35) { this.w.say(`${f.v.display} catches the blade on a pot lid.`); this.alert(f); f.hurtT = 0.05; continue; }
       f.hp -= Math.max(1, dmg - f.st.armour);
       f.hurtT = 0.18;
       drawTag(f);
@@ -448,11 +451,11 @@ export class Goblins {
           if (f.windup > 0) {
             f.windup -= dt; pose = 'punch'; mx = mz = 0;
             if (f.windup <= 0 && d < f.st.reach + 0.6) {
-              const dmg = damageRoll(f.st.damage) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg;
+              const dmg = damageRoll(f.st.damage, this.rng) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg;
               if (!mine) this.w.hurtFriend?.(tg.id!, dmg, f);
               else {
                 this.w.hurt(dmg, f, f.st.slowOnHit, f.root.position);
-                if (this.band >= 3 && Math.random() < 0.18) this.w.douse?.();
+                if (this.band >= 3 && this.rng() < 0.18) this.w.douse?.();
               }
               if (f.role === 'captain' && !f.combo) { f.combo = true; f.windup = 0.28; }   // a second blow straight after
               else f.combo = false;
@@ -484,7 +487,7 @@ export class Goblins {
     // Snares: step in one and it bites and holds you a moment.
     for (const s of [...this.snares]) {
       if (Math.hypot(P.x - s.mesh.position.x, P.z - s.mesh.position.z) < 0.45) {
-        this.w.hurt(damageRoll(s.die), s.by, 2, null); this.w.say('A snare snaps shut on your ankle!');
+        this.w.hurt(damageRoll(s.die, this.rng), s.by, 2, null); this.w.say('A snare snaps shut on your ankle!');
         this.group.remove(s.mesh); this.snares.splice(this.snares.indexOf(s), 1);
       }
     }
@@ -507,12 +510,12 @@ export class Goblins {
       const T = 0.8; vel = new THREE.Vector3((to.x - from.x) / T, (to.y - from.y) / T + 0.5 * 9.8 * T, (to.z - from.z) / T);
     } else {
       const err = 0.05 + Math.max(0, -f.st.aim);   // an eyepatch costs aim
-      vel = to.sub(from).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 2 * err).multiplyScalar(f.st.shot);
+      vel = to.sub(from).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), (this.rng() - 0.5) * 2 * err).multiplyScalar(f.st.shot);
     }
     const mesh = new THREE.Mesh(bomb ? BOMB_GEO : f.st.weapon === 'bow' ? ARROW_GEO : SHOT_GEO, bomb ? BOMB_MAT : f.st.weapon === 'bow' ? ARROW_MAT : SHOT_MAT);
     mesh.position.copy(from); mesh.raycast = () => {}; mesh.name = bomb ? 'bomb' : 'shot';
     this.group.add(mesh);
-    this.shots.push({ mesh, vel, dmg: damageRoll(f.st.damage) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg, by: f, bomb, fuse: f.st.fuse || 2, landed: false });
+    this.shots.push({ mesh, vel, dmg: damageRoll(f.st.damage, this.rng) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg, by: f, bomb, fuse: f.st.fuse || 2, landed: false });
     void d;
   }
 

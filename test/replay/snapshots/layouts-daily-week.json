@@ -1,0 +1,129 @@
+{
+  "name": "layouts-daily-week",
+  "layouts": [
+    {
+      "seed": 20261214,
+      "theme": "Molten",
+      "rooms": [
+        "entrance@18,20 5x6 d0",
+        "pool@16,16 5x3 d2",
+        "hall@9,17 3x4 d2",
+        "pool@16,21 3x3 d1",
+        "hall@9,22 6x3 d1",
+        "nest@26,16 3x6 d3",
+        "treasure@17,10 3x4 d3",
+        "shrine@13,16 3x4 d2",
+        "shrine@22,16 3x5 d3"
+      ],
+      "floorCells": 161,
+      "torches": 16,
+      "grid": "1602ef20"
+    },
+    {
+      "seed": 20261215,
+      "theme": "Frost",
+      "rooms": [
+        "treasure@26,21 3x3 d2",
+        "pool@20,21 4x5 d1",
+        "shrine@16,10 6x6 d2",
+        "pool@14,15 3x5 d2",
+        "nest@23,15 4x4 d3",
+        "hall@6,17 3x4 d2",
+        "hall@8,22 6x3 d1",
+        "entrance@15,22 4x5 d0",
+        "shrine@18,17 3x3 d2",
+        "shrine@11,14 4x6 d1"
+      ],
+      "floorCells": 202,
+      "torches": 18,
+      "grid": "91d35afe"
+    },
+    {
+      "seed": 20261216,
+      "theme": "Frost",
+      "rooms": [
+        "pool@16,17 3x4 d1",
+        "nest@25,14 4x3 d4",
+        "pool@12,12 6x5 d2",
+        "entrance@14,23 3x4 d0",
+        "treasure@11,7 4x3 d3",
+        "shrine@20,10 4x5 d3",
+        "hall@11,19 4x3 d1",
+        "hall@6,12 5x5 d2",
+        "shrine@20,18 3x3 d2"
+      ],
+      "floorCells": 176,
+      "torches": 16,
+      "grid": "d4ba0b25"
+    },
+    {
+      "seed": 20261217,
+      "theme": "Frost",
+      "rooms": [
+        "treasure@12,12 5x3 d2",
+        "entrance@13,20 4x6 d0",
+        "hall@13,6 4x4 d1",
+        "shrine@18,21 4x5 d1",
+        "shrine@20,15 3x5 d2",
+        "pool@18,9 5x5 d2",
+        "nest@16,16 3x3 d3"
+      ],
+      "floorCells": 144,
+      "torches": 13,
+      "grid": "e4eada92"
+    },
+    {
+      "seed": 20261218,
+      "theme": "Grim",
+      "rooms": [
+        "nest@2,14 3x6 d3",
+        "shrine@14,9 3x6 d2",
+        "entrance@15,28 4x4 d0",
+        "treasure@6,9 6x6 d3",
+        "pool@21,21 6x6 d2",
+        "pool@18,10 4x5 d1",
+        "hall@14,21 6x6 d1",
+        "hall@14,16 6x3 d2",
+        "shrine@23,13 3x6 d2"
+      ],
+      "floorCells": 250,
+      "torches": 16,
+      "grid": "25e1a525"
+    },
+    {
+      "seed": 20261219,
+      "theme": "Grim",
+      "rooms": [
+        "shrine@27,16 4x6 d2",
+        "pool@23,14 3x5 d2",
+        "nest@10,22 5x3 d3",
+        "hall@11,15 5x6 d2",
+        "treasure@13,11 5x3 d3",
+        "entrance@18,22 4x6 d0",
+        "shrine@17,15 4x5 d1"
+      ],
+      "floorCells": 160,
+      "torches": 13,
+      "grid": "28ae5a0"
+    },
+    {
+      "seed": 20261220,
+      "theme": "Frost",
+      "rooms": [
+        "nest@6,16 4x5 d3",
+        "pool@15,14 6x4 d2",
+        "entrance@17,21 4x4 d0",
+        "pool@17,15 5x4 d1",
+        "treasure@6,11 4x4 d3",
+        "hall@12,20 4x6 d1",
+        "shrine@16,6 6x6 d3",
+        "shrine@22,20 3x5 d1",
+        "hall@11,12 3x6 d2",
+        "shrine@23,10 5x6 d2"
+      ],
+      "floorCells": 236,
+      "torches": 18,
+      "grid": "8872bbb1"
+    }
+  ]
+}

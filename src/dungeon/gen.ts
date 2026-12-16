@@ -94,3 +94,19 @@ export function generate(seed: number): Layout {
 }
 
 export const isFloor = (l: Layout, x: number, y: number) => x >= 0 && y >= 0 && x < N && y < N && l.grid[y * N + x] > 0;
+
+// World placement (no Three.js, so goblin AI and the headless replays can use it): the dungeon is built 400 m east
+// of the glade, one grid cell is CELL metres.
+export const ORIGIN_X = 400, ORIGIN_Z = 0;
+/** The grid cell holding world point (x, z). */
+export const cellOf = (x: number, z: number): [number, number] => [Math.floor((x - ORIGIN_X) / CELL + N / 2), Math.floor((z - ORIGIN_Z) / CELL + N / 2)];
+/** World centre of grid cell (x, y). */
+export const cellCentre = (x: number, y: number) => ({ x: ORIGIN_X + (x - N / 2) * CELL + CELL / 2, z: ORIGIN_Z + (y - N / 2) * CELL + CELL / 2 });
+/** Floor (not rock) at world (x, z), with a little margin from the walls. */
+export function walkableAt(l: Layout, x: number, z: number, margin = 0.3): boolean {
+  for (const [mx, mz] of [[margin, 0], [-margin, 0], [0, margin], [0, -margin]]) {
+    const [cx, cy] = cellOf(x + mx, z + mz);
+    if (!isFloor(l, cx, cy)) return false;
+  }
+  return true;
+}

@@ -61,6 +61,7 @@ On touch screens, the left thumb is a joystick and the right thumb drags to look
 - `.github/workflows/smoke.yml` runs the boot, town and menu tests on every PR.
 - `.github/workflows/e2e-full.yml` runs every suite in `test/suites.json` across four parallel jobs: nightly, on demand (Actions → Full e2e → Run workflow), and on PRs labelled `full-e2e`.
 - Locally: `npm run test:e2e` (all, headless Chromium), or `node scripts/e2e-run.mjs --only crossbow,menus` / `--shard 1/4`.
+- Seeded replays (`npm run test:replay`, a few seconds, no browser): dungeon layouts, goblin fights on the quick dungeon and descent floors 5 to 26, and Kavik bouts are re-simulated headlessly from a seed (Math.random seeded, clocks sealed) and compared with `test/replay/snapshots/`. Smoke runs them on every PR. After an intended balance or AI change, `npm run replay:update` rewrites the snapshots: read the diff and commit it with the change. Add a replay in `test/replay/scripts.ts`.
 
 ## Content
 
