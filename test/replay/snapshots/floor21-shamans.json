@@ -5,7 +5,7 @@
   "floor": 21,
   "style": "brawler",
   "outcome": "fell",
-  "seconds": 6,
+  "seconds": 5.93,
   "player": {
     "hp": 0,
     "damageTaken": 12,
@@ -17,15 +17,20 @@
     "boltsLanded": 0,
     "boltsTurned": 0,
     "stolen": 0,
+    "heardYou": 3,
     "kills": [],
     "said": {
       "drops": 1,
       "snare": 3
     },
     "at": [
-      388.65,
-      -10.87
+      388.9,
+      -10.85
     ]
+  },
+  "tactics": {
+    "flank": 0.07,
+    "press": 0.07
   },
   "goblins": [
     {
@@ -36,8 +41,8 @@
       "state": "chase",
       "hpLeft": 14,
       "at": [
-        381.84,
-        -11.66
+        381.71,
+        -11.39
       ]
     },
     {
@@ -48,8 +53,8 @@
       "state": "chase",
       "hpLeft": 14,
       "at": [
-        381.94,
-        -11.06
+        382.15,
+        -11.05
       ]
     },
     {
@@ -60,8 +65,8 @@
       "state": "chase",
       "hpLeft": 10,
       "at": [
-        385.33,
-        -11.17
+        385.86,
+        -11.45
       ]
     },
     {
@@ -72,7 +77,7 @@
       "state": "back",
       "hpLeft": 19,
       "at": [
-        386.2,
+        386.83,
         -11.09
       ]
     },

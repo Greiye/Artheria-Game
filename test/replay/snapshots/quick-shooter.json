@@ -5,35 +5,41 @@
   "floor": 0,
   "style": "shooter",
   "outcome": "cleared",
-  "seconds": 19.9,
+  "seconds": 21.73,
   "player": {
-    "hp": 9,
-    "damageTaken": 1,
-    "hitsTaken": 1,
+    "hp": 8,
+    "damageTaken": 2,
+    "hitsTaken": 2,
     "slowed": 0,
-    "swings": 9,
-    "cutsLanded": 9,
+    "swings": 10,
+    "cutsLanded": 10,
     "boltsShot": 9,
-    "boltsLanded": 9,
-    "boltsTurned": 0,
+    "boltsLanded": 8,
+    "boltsTurned": 1,
     "stolen": 0,
+    "heardYou": 2,
     "kills": [
       "3.67s Nettle",
-      "7.57s Wick",
-      "9.57s Dob",
-      "13.27s Grub",
-      "16.13s Soot the Scholar",
-      "19.9s Klik"
+      "8.07s Wick",
+      "12.1s Dob",
+      "16.87s Grub",
+      "20.87s Soot the Scholar",
+      "21.73s Klik"
     ],
     "said": {
+      "turns": 1,
       "squeals": 1,
       "shrieks": 1,
-      "falls": 1
+      "falls": 1,
+      "catches": 1
     },
     "at": [
-      396.42,
-      -10.17
+      394.24,
+      -10.59
     ]
+  },
+  "tactics": {
+    "press": 26.8
   },
   "goblins": [
     {
@@ -44,8 +50,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        394.75,
-        -10.45
+        392.83,
+        -10.86
       ]
     },
     {
@@ -56,8 +62,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        395.39,
-        -10.35
+        393.21,
+        -9.62
       ]
     },
     {
@@ -68,8 +74,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        403.3,
-        1.61
+        404.76,
+        -0.38
       ]
     },
     {
@@ -80,8 +86,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        393.64,
-        0.39
+        397.91,
+        -1.21
       ]
     },
     {
@@ -104,8 +110,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        405.32,
-        -6.98
+        405.49,
+        -8.13
       ]
     }
   ]

@@ -5,7 +5,7 @@
   "floor": 11,
   "style": "shooter",
   "outcome": "fell",
-  "seconds": 15.47,
+  "seconds": 15.1,
   "player": {
     "hp": 0,
     "damageTaken": 10,
@@ -17,6 +17,7 @@
     "boltsLanded": 8,
     "boltsTurned": 0,
     "stolen": 0,
+    "heardYou": 0,
     "kills": [
       "9.1s Gutch"
     ],
@@ -25,10 +26,11 @@
       "falls": 1
     },
     "at": [
-      410.91,
-      8.37
+      410.8,
+      7.98
     ]
   },
+  "tactics": {},
   "goblins": [
     {
       "name": "Gutch, Pot-lid Guard",
@@ -72,10 +74,10 @@
       "role": "slinger",
       "hp": 9,
       "state": "chase",
-      "hpLeft": 0.23,
+      "hpLeft": 0.3,
       "at": [
-        410.45,
-        2.86
+        410.5,
+        2.44
       ]
     },
     {
@@ -86,8 +88,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        399.24,
-        11.45
+        399.61,
+        11.69
       ]
     },
     {

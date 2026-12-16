@@ -5,10 +5,10 @@
   "floor": 26,
   "style": "shooter",
   "outcome": "fell",
-  "seconds": 12.87,
+  "seconds": 12.17,
   "player": {
     "hp": 0,
-    "damageTaken": 13,
+    "damageTaken": 12,
     "hitsTaken": 2,
     "slowed": 0,
     "swings": 0,
@@ -17,15 +17,17 @@
     "boltsLanded": 3,
     "boltsTurned": 3,
     "stolen": 0,
+    "heardYou": 1,
     "kills": [],
     "said": {
       "turns": 3
     },
     "at": [
-      401.32,
-      22.7
+      401.62,
+      22.4
     ]
   },
+  "tactics": {},
   "goblins": [
     {
       "name": "Fen, Shaman",
@@ -104,11 +106,11 @@
       "behaviour": "coward",
       "role": "none",
       "hp": 17,
-      "state": "idle",
-      "hpLeft": 17,
+      "state": "chase",
+      "hpLeft": 11,
       "at": [
         403,
-        13
+        16.73
       ]
     },
     {
@@ -116,11 +118,11 @@
       "behaviour": "skirmisher",
       "role": "guard",
       "hp": 30,
-      "state": "chase",
-      "hpLeft": 21,
+      "state": "idle",
+      "hpLeft": 30,
       "at": [
-        405.29,
-        13.76
+        403.75,
+        13
       ]
     },
     {
