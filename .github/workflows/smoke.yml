@@ -27,7 +27,7 @@ jobs:
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
       # Same runner as the nightly set, so the suites get the CI stretch (test/slow.mjs) and one retry.
-      - run: node scripts/e2e-run.mjs --only boot,town,menus,multiplayer
+      - run: node scripts/e2e-run.mjs --only boot,town,menus,multiplayer,game-portals
         env:
           E2E_SLOW: '2.5'
           E2E_RETRY: '1'
