@@ -27,6 +27,7 @@ Private project, all rights reserved. Not open source. Third-party models are cr
 - **Living map (M), wiki (library reading room, pulled from the GitHub wiki at build time), gallery, shop and cinema** (looping WebM reels).
 - **Profiles:** three per device, each with its own hero, save, bag and writing; export and import as JSON.
 - **DM view:** `?dm` plus a passphrase opens a map and quest-graph editor. It only keeps the tools out of players' way; nothing secret ships.
+- **Game portals (the hub):** stone rings in the world that lead to Mike's other games. Walk into one and the game asks before you leave; Go saves and opens that game with `?from=artheria&return=…` so it can link back. Iron Sparrow's ring stands east of the green, by the archery range.
 - **Options:** three cameras (overhead by default, shoulder, first person) and Low, Medium or High presets. Auto quality eases off when the frame rate drops. Keys can be rebound.
 
 ## Controls
@@ -75,6 +76,7 @@ On touch screens, the left thumb is a joystick and the right thumb drags to look
   - clips named `idle`, `walk`, `run`, `talk` and `aim` play by state.
 - **Model budget:** at most 5k triangles per character and at most 512² textures. Use Meshopt compression; Draco is not supported.
 - **Faces:** see `src/art/heads/README.md` (eye and mouth strip sheets; templates are in the project's `art-templates/`).
+- **Game portals:** one entry per game in `GAME_PORTALS` (`src/world/gamePortals.ts`): `id`, `name`, `blurb`, live `https` `url`, `region`, `at` (clear ground, outside the keep-outs in `src/world/index.ts`), `radius`, `yaw`, `color`. The ring, signpost, walk-in trigger and prompt come from the entry; `test/unit/gamePortals.test.ts` checks the list.
 - **Reference art:** `references/` is git-ignored study material. Nothing in it ships, except the three cleared models below.
 
 ## Credits
