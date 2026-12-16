@@ -7,7 +7,8 @@
 import * as THREE from 'three';
 import { installFakeDom } from './dom';
 import { generate, mulberry32, isFloor, walkableAt, cellOf, cellCentre, N, type Layout, type Room } from '../../src/dungeon/gen';
-import { Goblins, MAX_FOES, type Foe, type FoeWorld } from '../../src/foes/goblins';
+import { Goblins, MAX_FOES, footsteps, type Foe, type FoeWorld } from '../../src/foes/goblins';
+import { navFor } from '../../src/foes/nav';
 import { rollGoblin } from '../../src/traits/goblin';
 import { seedOf } from '../../src/traits/roll';
 import { band, hpMul, dmgBonus, maxFoesFor, budgetFor, countFor, FLOORS } from '../../src/delve/descent';
@@ -73,8 +74,8 @@ function runDelve(s: DelveScript) {
   const entry = L.rooms.find((r) => r.tag === 'entrance')!;
   P.copy(roomAt(entry)).add(new THREE.Vector3(0, 0, 0.6));
   const HP = 10;
-  const tally = { hp: HP, damageTaken: 0, hitsTaken: 0, slowed: 0, swings: 0, cutsLanded: 0, boltsShot: 0, boltsLanded: 0, boltsTurned: 0, stolen: 0, kills: [] as string[], said: {} as Record<string, number> };
-  let aiming = false, slowT = 0, t = 0, fell = false;
+  const tally = { hp: HP, damageTaken: 0, hitsTaken: 0, slowed: 0, swings: 0, cutsLanded: 0, boltsShot: 0, boltsLanded: 0, boltsTurned: 0, stolen: 0, heardYou: 0, kills: [] as string[], said: {} as Record<string, number> };
+  let aiming = false, slowT = 0, t = 0, fell = false, pace = 0;
   const world: FoeWorld = {
     walkable: (x, z) => walkableAt(L, x, z),
     player: P,
@@ -82,6 +83,9 @@ function runDelve(s: DelveScript) {
     hurt: (dmg, _by, slow) => { if (fell) return; tally.hp -= dmg; tally.damageTaken += dmg; tally.hitsTaken++; if (slow) { slowT = Math.max(slowT, slow); tally.slowed++; } if (tally.hp <= 0) fell = true; },
     steal: () => { tally.stolen += 1; return 1; },
     loot: (f) => { tally.kills.push(`${r2(t)}s ${f.v.display}`); },
+    nav: () => navFor(L, world.walkable),
+    noise: () => footsteps(!!s.sneak, pace),
+    sneaking: () => !!s.sneak,
     say: (text) => { const k = text.replace(/^.*?(turns|catches|drops|shrieks|squeals|snatches|pats|chants|hisses|points|falls|snare).*$/, '$1'); tally.said[k] = (tally.said[k] ?? 0) + 1; },
   };
   const goblins = new Goblins(new THREE.Scene(), world);
@@ -98,6 +102,7 @@ function runDelve(s: DelveScript) {
   const start = goblins.list.map((f) => ({ name: f.v.display, behaviour: f.st.behaviour, role: f.role, hp: f.st.hp }));
 
   const sword = MELEE.sword;
+  const searching = new Set<Foe>(), tactics: Record<string, number> = {};
   let swingCd = 0, combo = 0, boltCd = 0, path: [number, number][] = [], pathFor = -1, pathT = 0;
   const fwd = new THREE.Vector3(), eye = new THREE.Vector3(), dir = new THREE.Vector3();
   const los = (a: THREE.Vector3, b: THREE.Vector3) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.4); for (let j = 1; j < n; j++) { const k = j / n; if (!walkableAt(L, a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k, 0)) return false; } return true; };
@@ -108,7 +113,7 @@ function runDelve(s: DelveScript) {
   };
 
   while (t < s.duration && !fell && goblins.alive.length) {
-    t += DT; slowT = Math.max(0, slowT - DT); swingCd -= DT; boltCd -= DT; pathT -= DT;
+    pace = 0; t += DT; slowT = Math.max(0, slowT - DT); swingCd -= DT; boltCd -= DT; pathT -= DT;
     const f = nearest()!, G = f.root.position, d = Math.hypot(G.x - P.x, G.z - P.z), sees = los(P, G);
     aiming = s.style === 'shooter' && sees && d < 14 && d > 2.2;
     let speed = s.sneak ? 1.6 : aiming ? 2.5 : 5;
@@ -120,6 +125,7 @@ function runDelve(s: DelveScript) {
         eye.set(P.x, 1.5, P.z); dir.set(G.x - P.x, f.st.height * 0.6 - 1.5, G.z - P.z).normalize();
         const h = goblins.hitTest(eye, dir, 30);
         if (h) { if (goblins.shoot(h.foe, 1, dir)) tally.boltsLanded++; else tally.boltsTurned++; }
+        goblins.noise(P, 9);
       }
     } else if (d < sword.reach * 0.85) {
       if (swingCd <= 0) {
@@ -127,25 +133,30 @@ function runDelve(s: DelveScript) {
         fwd.set(G.x - P.x, 0, G.z - P.z).normalize();
         const n = goblins.slash(P.clone(), fwd, sword.reach, sword.arc, sword.damage[combo % 3], sword.heavy[combo % 3]).length;
         tally.cutsLanded += n; combo++;
+        goblins.noise(P, n ? 6 : 3);
       }
     } else {
       // Walk the grid toward it (re-plan twice a second).
       if (pathT <= 0 || pathFor !== goblins.list.indexOf(f)) { path = bfs(L, cellOf(P.x, P.z), cellOf(G.x, G.z)); pathFor = goblins.list.indexOf(f); pathT = 0.5; }
       const [nx, ny] = path.length > 1 ? path[1] : path[0] ?? cellOf(G.x, G.z);
       const c = path.length > 1 ? cellCentre(nx, ny) : { x: G.x, z: G.z };
-      const mx = c.x - P.x, mz = c.z - P.z, ml = Math.hypot(mx, mz);
+      const mx = c.x - P.x, mz = c.z - P.z, ml = Math.hypot(mx, mz), x0 = P.x, z0 = P.z;
       if (ml > 1e-3) {
         const step = Math.min(ml, speed * DT), px = P.x + (mx / ml) * step, pz = P.z + (mz / ml) * step;
         if (walkableAt(L, px, pz, 0.2)) P.set(px, 0, pz); else if (walkableAt(L, px, P.z, 0.2)) P.x = px; else if (walkableAt(L, P.x, pz, 0.2)) P.z = pz;
         if (path.length > 1 && ml < 0.3) path.shift();
       }
+      pace = Math.hypot(P.x - x0, P.z - z0) / DT;
     }
     goblins.update(DT);
+    for (const g of goblins.list) { if (g.state === 'search' && !searching.has(g)) { searching.add(g); tally.heardYou++; } if (g.tac !== 'none') tactics[g.tac] = (tactics[g.tac] ?? 0) + DT; }
   }
   return {
     name: s.name, seed: s.seed, run: s.run, floor: s.floor, style: s.style,
     outcome: fell ? 'fell' : goblins.alive.length ? 'time' : 'cleared', seconds: r2(t),
     player: { ...tally, hp: Math.max(0, tally.hp), at: [r2(P.x), r2(P.z)] },
+    /** Goblin-seconds spent in each pack role. */
+    tactics: Object.fromEntries(Object.entries(tactics).sort().map(([k, v]) => [k, r2(v)])),
     goblins: goblins.list.map((f, j) => ({ ...start[j], state: f.state, hpLeft: r2(Math.max(0, f.hp)), at: [r2(f.root.position.x), r2(f.root.position.z)] })),
   };
 }
