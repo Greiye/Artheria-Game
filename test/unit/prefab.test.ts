@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseBuildingFile, prefabColliders, footprintPoints, ruinOf, toWorld, BUILDING_FORMAT } from '../../src/world/prefab';
 import { mulberry32 } from '../../src/dungeon/gen';
 
-// The building files the game ships (copied from Iron Sparrow's feat/grid-wards starter set).
+// The building files the game ships (copied from Iron Sparrow's starter set, IS main since #21).
 const dir = fileURLToPath(new URL('../../content/buildings/', import.meta.url));
 const files = readdirSync(dir).filter((f) => f.endsWith('.building.json')).sort();
 const load = (f: string) => parseBuildingFile(JSON.parse(readFileSync(dir + f, 'utf8')), { id: f.replace('.building.json', '') });

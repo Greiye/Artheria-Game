@@ -4,7 +4,7 @@ Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSIO
 
 ## Prefab buildings (Mike 2026-12-16)
 
-- `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's `feat/grid-wards` starter set: burgh row house, burgh tenement, watch house). The format is that branch's proposal and not final yet. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
+- `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's starter set, merged there in #21: burgh row house, burgh tenement, watch house). The reader matches Iron Sparrow's `src/world/grid/prefab.js` field for field. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
 - Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
 - Dungeon: the biggest plain hall may hold the ruin of one, cut to low walls you can climb, with a metre of walkway round it.
 - Add a building: drop its `.building.json` into `content/buildings/`. Test `test/unit/prefab.test.ts`.

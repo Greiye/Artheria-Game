@@ -1,6 +1,6 @@
 // Building files: buildings designed in the BuildingModule sandbox (Greiye/BuildingModule), the same files the Iron
-// Sparrow ward generator places (Greiye/IronSparrow-DroneGame, src/world/grid/prefab.js on feat/grid-wards). The
-// format is that branch's proposal and not final yet; this reader matches it field for field:
+// Sparrow ward generator places (Greiye/IronSparrow-DroneGame, src/world/grid/prefab.js, merged to main in #21).
+// This reader matches it field for field; change both together:
 //   { "format": "iron-sparrow-building", "version": 1, "name", "districts", "front": "-z|+z|-x|+x", "weight",
 //     "world": BuildWorld.serialize({ terrain: false }) }   // "build-world", version <= 3
 // A bare BuildWorld save also loads (front "-z"). Boxes keep the BuildingModule material name ("wood", "brick" ...),
