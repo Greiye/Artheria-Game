@@ -4,6 +4,7 @@
 // books are the fallback when the repo can't be reached and this device has no saved copy. ?lore=bundled forces them.
 import index from '../content/lore/index.json';
 import { loadLoreRepo, entriesFrom, type LoreSource } from './loreRemote';
+import { collectShared, loadStored, pagesFrom, shelveShared, type SharedBundle } from './sharedLore';
 
 type EntryType = 'lore' | 'character' | 'song' | 'food' | 'art';
 export interface LoreEntry {
@@ -44,6 +45,18 @@ if (repoBooks.length) {
   last.red.push(...repoBooks.slice(lore.shelves.length * PER_SHELF).map((e) => e.id));
 }
 console.info(`Lore: ${loreSource}${got && repoBooks.length ? ` (${got.lore.sha.slice(0, 7)}, ${repoBooks.length} books)` : ''}`);
+// Shared lore: the TTRPG tool's pages (content/table/, content/creatures/), lore bundle v1 files (TTRPG tool, MLLM-Texttale
+// ...) in content/shared-lore/*.json, and bundles imported in Extras on this device. They take the last shelves, labelled "Shared lore" (src/sharedLore.ts).
+const builtIn = import.meta.glob('../content/shared-lore/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
+const sharedBundles: SharedBundle[] = [
+  ...Object.keys(builtIn).sort().map((k): SharedBundle => ({ name: k.split('/').pop()!, origin: 'built-in', bundle: builtIn[k] as SharedBundle['bundle'] })),
+  ...loadStored().map((s): SharedBundle => ({ name: s.name, origin: 'imported', bundle: s.bundle })),
+];
+const tablePages = import.meta.glob(['../content/table/*.md', '../content/creatures/*.md'], { eager: true, query: '?raw', import: 'default' }) as Record<string, string>;
+export const sharedLore = collectShared(sharedBundles, new Set(lore.entries.map((e) => e.id)), pagesFrom(tablePages));
+export const sharedShelved = shelveShared(lore.shelves, sharedLore.entries.map((e) => e.id));
+lore.entries.push(...sharedLore.entries);
+if (sharedLore.entries.length) console.info(`Shared lore: ${sharedLore.entries.length} books from ${sharedBundles.length} bundles, ${sharedShelved} shelved`);
 export const entryById = new Map(lore.entries.map((e) => [e.id, e]));
 
 // Images referenced from lore as `assets/images/<file>` (relative to content/).
