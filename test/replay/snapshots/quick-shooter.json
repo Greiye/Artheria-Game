@@ -1,0 +1,118 @@
+{
+  "name": "quick-shooter",
+  "seed": 7,
+  "run": 101,
+  "floor": 0,
+  "style": "shooter",
+  "outcome": "cleared",
+  "seconds": 21.73,
+  "player": {
+    "hp": 8,
+    "damageTaken": 2,
+    "hitsTaken": 2,
+    "slowed": 0,
+    "swings": 10,
+    "cutsLanded": 10,
+    "boltsShot": 9,
+    "boltsLanded": 8,
+    "boltsTurned": 1,
+    "stolen": 0,
+    "heardYou": 2,
+    "kills": [
+      "3.67s Nettle",
+      "8.07s Wick",
+      "12.1s Dob",
+      "16.87s Grub",
+      "20.87s Soot the Scholar",
+      "21.73s Klik"
+    ],
+    "said": {
+      "turns": 1,
+      "squeals": 1,
+      "shrieks": 1,
+      "falls": 1,
+      "catches": 1
+    },
+    "at": [
+      394.24,
+      -10.59
+    ]
+  },
+  "tactics": {
+    "press": 26.8
+  },
+  "goblins": [
+    {
+      "name": "Klik",
+      "behaviour": "rusher",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        392.83,
+        -10.86
+      ]
+    },
+    {
+      "name": "Soot the Scholar",
+      "behaviour": "mimic",
+      "role": "none",
+      "hp": 5,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        393.21,
+        -9.62
+      ]
+    },
+    {
+      "name": "Dob",
+      "behaviour": "leader",
+      "role": "none",
+      "hp": 8,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        404.76,
+        -0.38
+      ]
+    },
+    {
+      "name": "Wick",
+      "behaviour": "coward",
+      "role": "none",
+      "hp": 8,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        397.91,
+        -1.21
+      ]
+    },
+    {
+      "name": "Nettle",
+      "behaviour": "rusher",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        396.96,
+        13.5
+      ]
+    },
+    {
+      "name": "Grub",
+      "behaviour": "archer",
+      "role": "none",
+      "hp": 5,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        405.49,
+        -8.13
+      ]
+    }
+  ]
+}

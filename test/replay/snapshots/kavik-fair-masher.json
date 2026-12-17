@@ -1,0 +1,43 @@
+{
+  "name": "kavik-fair-masher",
+  "seed": 3,
+  "level": "fair",
+  "winner": "player",
+  "wins": [
+    2,
+    0
+  ],
+  "rounds": 2,
+  "seconds": 42.3,
+  "hp": {
+    "player": 29,
+    "kavik": 0
+  },
+  "moves": {
+    "kavik:hammer": 2,
+    "kavik:palm": 8,
+    "kavik:shin": 1,
+    "kavik:shin2": 1,
+    "player:axe": 2,
+    "player:jab": 2,
+    "player:jab2": 2,
+    "player:jab3low": 1,
+    "player:longsweep": 3,
+    "player:lowpalm": 4,
+    "player:palm": 3,
+    "player:shin": 1,
+    "player:snap": 2,
+    "player:snap2": 1,
+    "player:straight": 1,
+    "player:straight2": 1,
+    "player:uppercut": 1,
+    "player:wheel": 1
+  },
+  "outcomes": {
+    "kavik:counter": 7,
+    "kavik:hit": 5,
+    "player:block(blocked)": 5,
+    "player:counter": 9,
+    "player:hit": 11
+  }
+}

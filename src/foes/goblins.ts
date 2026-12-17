@@ -5,6 +5,7 @@ import type { Collider } from '../world/index';
 import type { FigureRig } from '../world/figure';
 import type { Variant } from '../traits/roll';
 import { buildGoblin, goblinStats, damageRoll, RARITY_COLOUR, type GoblinStats } from '../traits/goblin';
+import { steer, type Nav, type Pt, type Walker } from './nav';
 
 // Real-time goblins (docs/trait-roll-tables.md §5, Mike: both combat modes). Each rolled goblin gets a small state
 // machine picked by its behaviour row: rushers charge, skirmishers hit and back off, cowards flee and call the others,
@@ -13,6 +14,9 @@ import { buildGoblin, goblinStats, damageRoll, RARITY_COLOUR, type GoblinStats }
 export const MAX_FOES = 6;
 const HURT = new THREE.Color('#FF3020');
 const SIGHT = 13, ALERT_RADIUS = 10, SEP = 0.55;
+/** Mike 2026-12-16, smarter goblins: walls muffle sound (a noise behind one carries this much less far), how long a
+ *  goblin hunts for something it heard, how long a sighting stays fresh for the pack, and how often the pack re-plans. */
+const MUFFLE = 1.6, SEARCH_S = 7, SEEN_S = 6, TACTICS_S = 0.5;
 
 export interface FoeWorld {
   /** Can a goblin stand at (x, z)? */
@@ -40,13 +44,29 @@ export interface FoeWorld {
   hex?(kind: 'dark' | 'slow', by: Foe): void;
   /** Round D4 (leader): a goblin's blow landed on a friend on this floor. */
   hurtFriend?(id: string, dmg: number, by: Foe): void;
+  /** Pathfinding over this floor (src/foes/nav.ts); without it goblins walk straight at you and slide on walls. */
+  nav?(): Nav | null;
+  /** How far the player's footsteps carry right now, in metres (0 standing still; sneaking is quiet). */
+  noise?(): number;
+  /** Sneaking: harder to spot, as well as to hear. */
+  sneaking?(): boolean;
 }
 /** Mike 2026-11-05: what a goblin does on the deeper floors, beyond its rolled behaviour (see src/delve/descent.ts). */
 export type Role = 'none' | 'slinger' | 'guard' | 'dropper' | 'shaman' | 'captain' | 'keeper' | 'guardian';
 const ROLE_TITLE: Record<Role, string> = { none: '', slinger: 'Slinger', guard: 'Pot-lid Guard', dropper: 'Shelf-lurker', shaman: 'Shaman', captain: 'Captain', keeper: 'Hoard-keeper', guardian: 'Guardian' };
 
-type State = 'idle' | 'hidden' | 'chase' | 'back' | 'flee' | 'dead';
-const STATES: State[] = ['idle', 'hidden', 'chase', 'back', 'flee', 'dead'];
+// 'search': heard something and went to look (not alerted yet). Added last so snapshot indices stay the same.
+type State = 'idle' | 'hidden' | 'chase' | 'back' | 'flee' | 'dead' | 'search';
+const STATES: State[] = ['idle', 'hidden', 'chase', 'back', 'flee', 'dead', 'search'];
+/** How far your footsteps carry (m): sneaking is near silent, a sprint is heard across a room. */
+export function footsteps(sneaking: boolean, speed: number): number {
+  if (speed < 0.3) return sneaking ? 0 : 1;
+  if (sneaking) return 1.5;
+  return speed <= 2.7 ? 4 : speed <= 5.3 ? 7 : 10;
+}
+
+/** Its place in the pack's plan: pin you down, come round your side, hang back until you're busy, or shoot. */
+export type Tactic = 'press' | 'flank' | 'hang' | 'none';
 export interface Foe {
   v: Variant; st: GoblinStats; root: THREE.Group; anim: FigureAnim;
   hp: number; state: State; t: number; cd: number; windup: number; alerted: boolean;
@@ -63,6 +83,9 @@ export interface Foe {
   gear: string | null; gearDmg: number;
   /** Round D3: where the floor's leader has it (a follower only), its hp as last agreed, and seconds a hit claim is in flight. */
   net?: { x: number; z: number; yaw: number; speed: number }; netHp?: number; claimT?: number;
+  /** Smarter goblins: its route, what it heard and for how long it hunts for it, how sharp its ears are (traits),
+   *  whom it's after, and its place in the pack's plan (with its side, for a flanker). */
+  walk: Walker; heard: Pt | null; searchT: number; ears: number; tgt: string; tac: Tactic; slot: number;
 }
 interface Shot { mesh: THREE.Mesh; vel: THREE.Vector3; dmg: number; by: Foe; bomb: boolean; fuse: number; landed: boolean }
 interface Snare { mesh: THREE.Mesh; die: string; by: Foe }
@@ -74,6 +97,12 @@ const SNARE_GEO = new THREE.TorusGeometry(0.32, 0.03, 4, 10).rotateX(Math.PI / 2
 const BLAST_MAT = new THREE.MeshBasicMaterial({ color: 0xFFB040, transparent: true, opacity: 0.7, depthWrite: false });
 
 const b0 = (f: Foe) => f.st.behaviour;
+/** How far it hears, as a multiple of the noise (traits drive it: lurkers and cowards listen hardest, a big brute in
+ *  a pot hears least), with a little jitter so two of a kind differ. */
+function earsOf(st: GoblinStats, seed: number): number {
+  const b = st.behaviour, k = b === 'ambusher' ? 1.35 : b === 'coward' ? 1.25 : b === 'thief' ? 1.15 : b === 'rusher' ? 0.9 : 1;
+  return k * (st.height > 1.1 ? 0.9 : 1) * (0.92 + ((seed >>> 5) % 17) / 100);
+}
 function nameTag(f: Foe): THREE.Sprite {
   const c = document.createElement('canvas'); c.width = 384; c.height = 64;
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
@@ -137,7 +166,7 @@ export class Goblins {
       const unclaimed = f.netHp !== undefined ? Math.max(0, f.netHp - f.hp) : 0;
       const agreed = (f.claimT ?? 0) > 0 && f.netHp !== undefined ? Math.min(f.netHp, hp) : hp;
       f.netHp = agreed; f.hp = agreed - unclaimed;
-      f.state = st; f.alerted = st !== 'idle' && st !== 'hidden';
+      f.state = st; f.alerted = st !== 'idle' && st !== 'hidden' && st !== 'search';
       if (f.hp !== was) drawTag(f);
     });
     return true;
@@ -196,6 +225,9 @@ export class Goblins {
     else if (item === 'shield' || item === 'buckler') { f.st.block = true; if (item === 'shield') f.st.armour += 1; }
     f.v = { ...f.v, display: `${f.v.display}, with ${label}` }; f.root.name = 'goblin:' + f.v.display; drawTag(f);
   }
+  /** Every chance roll the goblins make (pot lids, aim, damage dice, a doused torch). The game leaves it as
+   *  Math.random; the seeded replays (test/replay) hand in a seeded one so a fight plays out the same every time. */
+  rng: () => number = Math.random;
   /** Band 5: what the player has been hitting them with this run. */
   habits = { sword: 0, bolt: 0 };
   /** Seconds the player has been moving; the mimic copies a dodge. */
@@ -235,7 +267,8 @@ export class Goblins {
     root.position.copy(at); root.rotation.y = yaw; root.name = 'goblin:' + v.display;
     const f: Foe = { v, st, root, anim: new FigureAnim(root.userData.rig as FigureRig), lean: new Lean(), hp: st.hp, state: st.behaviour === 'ambusher' ? 'hidden' : 'idle', t: 0, cd: 1, windup: 0,
       alerted: false, stolen: 0, caught: 0, traps: st.trap ? (this.band >= 1 ? 3 : 2) : 0, called: false, dodge: 0, deadT: 0, tag: null!, speedNow: 0, hurtT: 0, mats: [],
-      role, flank: this.band >= 1 ? ((v.seed & 1) ? 0.75 : -0.75) : 0, book: null, dropT: 0, spell: 3, combo: false, chillT: 0, gear: null, gearDmg: 0 };
+      role, flank: this.band >= 1 ? ((v.seed & 1) ? 0.75 : -0.75) : 0, book: null, dropT: 0, spell: 3, combo: false, chillT: 0, gear: null, gearDmg: 0,
+      walk: {}, heard: null, searchT: 0, ears: earsOf(st, v.seed), tgt: 'you', tac: 'none', slot: 0 };
     if (role === 'dropper') f.state = 'hidden';
     // Its own copy of the body materials, so one goblin can flash red without the others.
     const rig = root.userData.rig as FigureRig | undefined;
@@ -256,6 +289,7 @@ export class Goblins {
     for (const s of this.snares) this.group.remove(s.mesh);
     for (const b of this.blasts) this.group.remove(b.mesh);
     this.list.length = 0; this.shots = []; this.snares = []; this.blasts = [];
+    this.seen.clear(); this.tacT = 0;
   }
 
   /** The nearest goblin a segment passes through (bolts): distance along it, or null. */
@@ -277,7 +311,7 @@ export class Goblins {
   shoot(f: Foe, dmg: number, dir: THREE.Vector3): boolean {
     if (f.state === 'dead') return false;
     const fwd = this.tmp.set(Math.sin(f.root.rotation.y), 0, Math.cos(f.root.rotation.y));
-    if (f.st.block && fwd.dot(dir) < -0.5 && Math.random() < 0.5) { this.w.say(`${f.v.display} turns the bolt with a pot lid.`); this.alert(f); return false; }
+    if (f.st.block && fwd.dot(dir) < -0.5 && this.rng() < 0.5) { this.w.say(`${f.v.display} turns the bolt with a pot lid.`); this.alert(f); return false; }
     f.hp -= Math.max(1, dmg * 3 - f.st.armour);
     f.caught++;
     drawTag(f);
@@ -298,7 +332,7 @@ export class Goblins {
       if (d - r > reach || (d > 0.3 && (dx * fwd.x + dz * fwd.z) / d < cosArc)) continue;
       if (d > 1e-4) dir.set(dx / d, 0, dz / d); else dir.copy(fwd);
       const facing = this.tmp.set(Math.sin(f.root.rotation.y), 0, Math.cos(f.root.rotation.y));
-      if (f.st.block && !heavy && facing.dot(dir) < -0.5 && Math.random() < 0.35) { this.w.say(`${f.v.display} catches the blade on a pot lid.`); this.alert(f); f.hurtT = 0.05; continue; }
+      if (f.st.block && !heavy && facing.dot(dir) < -0.5 && this.rng() < 0.35) { this.w.say(`${f.v.display} catches the blade on a pot lid.`); this.alert(f); f.hurtT = 0.05; continue; }
       f.hp -= Math.max(1, dmg - f.st.armour);
       f.hurtT = 0.18;
       drawTag(f);
@@ -324,12 +358,68 @@ export class Goblins {
 
   private alert(f: Foe) {
     if (f.alerted) return;
+    this.noise(f.root.position, 6, f);   // it yells: goblins that hear come looking
     if (f.role === 'dropper' && f.state === 'hidden') { f.dropT = 0.45; this.w.say(`${f.v.display} drops from the shelves!`); }
     f.alerted = true; if (f.state === 'hidden' || f.state === 'idle') f.state = 'chase';
     if (f.st.leader) {
       this.w.say(`${f.v.display} shrieks, and the goblins nearby grow bolder.`);
       for (const o of this.alive) if (o !== f && o.root.position.distanceTo(f.root.position) < ALERT_RADIUS) this.alert(o);
     }
+  }
+
+  /** The pack's shared memory: where each target (you: 'you', or a friend's id) was last seen, and when. */
+  private seen = new Map<string, { x: number; z: number; t: number }>();
+  private clock = 0;
+  private tacT = 0;
+  /** A noise at `at` that carries `radius` metres (a crossbow twang, a sword ringing, a goblin yelling). Goblins that
+   *  aren't fighting yet and hear it (walls muffle it) go to look; an ambusher keeps still unless it's close. */
+  noise(at: Pt, radius: number, by?: Foe) {
+    if (this.puppet) return;
+    for (const o of this.list) {
+      if (o === by || o.alerted || o.state === 'dead') continue;
+      const p = o.root.position, d = Math.hypot(at.x - p.x, at.z - p.z), far = this.los(p, at as THREE.Vector3) ? d : d * MUFFLE;
+      if (far > radius * o.ears) continue;
+      if (o.state === 'hidden') { if (d < 4) this.alert(o); continue; }
+      o.state = 'search'; o.heard = { x: at.x, z: at.z }; o.searchT = SEARCH_S; o.walk.path = null;
+    }
+  }
+  /** Every TACTICS_S: each target's melee pack gets a plan. Rushers, leaders and pot-lid guards pin you down; the
+   *  rest come round your sides (from band 1, or with a leader alive to direct them); cowards hang back until
+   *  someone else is on you. Ranged goblins, shamans and thieves keep their own ways. */
+  private tactics() {
+    const packs = new Map<string, Foe[]>();
+    for (const f of this.alive) {
+      f.tac = 'none';
+      if (!f.alerted || f.state !== 'chase' || f.st.range > 0 || f.role === 'shaman' || b0(f) === 'thief') continue;
+      (packs.get(f.tgt) ?? packs.set(f.tgt, []).get(f.tgt)!).push(f);
+    }
+    const led = this.alive.some((o) => o.st.leader && o.alerted);
+    for (const [id, pack] of packs) {
+      const T = id === 'you' ? this.w.player : this.friends.find((o) => o.id === id)?.pos ?? this.w.player;
+      const rank = (f: Foe) => (b0(f) === 'rusher' ? 0 : f.st.leader || f.role === 'guard' ? 1 : b0(f) === 'coward' ? 4 : 2) * 100 + f.root.position.distanceTo(T);
+      pack.sort((a, b) => rank(a) - rank(b));
+      const pressers = pack.length >= 4 ? 2 : 1;
+      let side = 0;
+      pack.forEach((f, i) => {
+        if (i < pressers) f.tac = 'press';
+        else if (b0(f) === 'coward') f.tac = 'hang';
+        else if (this.band >= 1 || led) { f.tac = 'flank'; f.slot = side++; }
+        else f.tac = 'press';
+      });
+    }
+  }
+  /** Where a flanker wants to stand: round your side from the goblin pinning you. While it's still far off it swings
+   *  wide (the ring shrinks as it closes), so it comes in on an arc rather than straight down the presser's line. */
+  private slotPoint(f: Foe, T: THREE.Vector3): Pt | null {
+    const lead = this.alive.find((o) => o.tac === 'press' && o.tgt === f.tgt);
+    const from = lead ? lead.root.position : f.root.position;
+    const base = Math.atan2(from.x - T.x, from.z - T.z), sgn = f.slot % 2 ? -1 : 1, near = f.st.reach + 0.9;
+    const d = Math.hypot(f.root.position.x - T.x, f.root.position.z - T.z), wide = Math.max(near, Math.min(5, d * 0.6));
+    for (const ring of wide > near + 0.5 ? [wide, near] : [near]) for (const a of [1.9 + 0.45 * (f.slot >> 1), 1.25]) {
+      const ang = base + sgn * a, x = T.x + Math.sin(ang) * ring, z = T.z + Math.cos(ang) * ring;
+      if (this.w.walkable(x, z) && (!this.w.nav?.() || this.w.nav!()!.clear(T, { x, z }))) return { x, z };
+    }
+    return null;
   }
 
   /** B42: where a goblin's eyes are when it leans (out past the edge, toward the player). */
@@ -339,7 +429,7 @@ export class Goblins {
   }
   /** Leaning far enough out that it can see (and so shoot) the player. */
   private peeks(f: Foe, P: THREE.Vector3) { return Math.abs(f.lean.side) > 0.8 && this.los(this.leanedFrom(f, P), P); }
-  private los(a: THREE.Vector3, b: THREE.Vector3) {
+  private los(a: Pt, b: Pt) {
     const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.5);
     for (let i = 1; i < n; i++) { const k = i / n; if (!this.w.walkable(a.x + (b.x - a.x) * k, a.z + (b.z - a.z) * k)) return false; }
     return true;
@@ -367,6 +457,10 @@ export class Goblins {
 
   update(dt: number) {
     const P = this.w.player;
+    this.clock += dt;
+    const nav = this.puppet ? null : this.w.nav?.() ?? null;
+    const foot = this.w.noise?.() ?? null, sneaking = this.w.sneaking?.() ?? false;
+    if (!this.puppet && (this.tacT -= dt) <= 0) { this.tacT = TACTICS_S; this.tactics(); }
     for (const f of this.list) {
       if (f.mats.length && (f.hurtT > 0 || f.mats[0].m.color.r !== f.mats[0].base.r)) {
         f.hurtT = Math.max(0, f.hurtT - dt);
@@ -385,9 +479,17 @@ export class Goblins {
       const p = f.root.position, dx = T.x - p.x, dz = T.z - p.z, d = Math.hypot(dx, dz);
       const sees = d < SIGHT && this.los(p, T);
       const b = f.st.behaviour;
+      f.tgt = tg.id ?? 'you';
+      if (sees && f.alerted) this.seen.set(f.tgt, { x: T.x, z: T.z, t: this.clock });   // tells the pack
       f.cd = Math.max(0, f.cd - dt); f.t += dt; f.dodge = Math.max(0, f.dodge - dt); f.chillT = Math.max(0, f.chillT - dt);
       if (!f.alerted) {
-        if (f.state === 'hidden' ? d < 4 : sees && d < SIGHT - 2) this.alert(f);
+        // Sight: sneaking keeps you hidden until closer. Hearing (only for your own steps; a friend's don't reach
+        // this screen): your footsteps carry `foot` metres, less through walls; sharp ears hear further.
+        const spot = (SIGHT - 2) * (mine && sneaking ? 0.6 : 1);
+        const heardYou = mine && foot !== null && (sees ? d : d * MUFFLE) < foot * f.ears;
+        if (f.state === 'hidden') { if (d < (foot === null ? 4 : Math.max(1.5, Math.min(4, foot * f.ears)))) this.alert(f); }
+        else if (sees && d < spot) this.alert(f);
+        else if (heardYou) { if (f.state !== 'search') f.walk.path = null; f.state = 'search'; f.heard = { x: T.x, z: T.z }; f.searchT = SEARCH_S; }
       }
       // Deeper floors. A lurker falls from the shelf top; a shaman mends the others and hexes you; the wounded mend.
       if (f.role === 'dropper') { if (f.state === 'hidden') p.y = 2.6; else if (f.dropT > 0) { f.dropT -= dt; p.y = Math.max(0, 2.6 * (f.dropT / 0.45) ** 2); if (f.dropT <= 0) p.y = 0; } }
@@ -438,9 +540,22 @@ export class Goblins {
             ? leanTarget(this.w.colliders, p.x, p.z, 0, toYaw, { aiming: true, crouched: false, speed: 0, eye: f.st.height * 0.85, stand: f.st.height * 0.85 }) : NO_LEAN;
           leanWant = corner;
           if (corner.side !== 0) { /* hold the corner */ }
-          else if ((d > want || !sees) && d > 0.75) {
+          else if (!sees && d > 0.75) {
+            // Out of sight: go where the pack last saw you (then follow the noise), round the walls on a path.
+            const last = this.seen.get(f.tgt), fresh = last && this.clock - last.t < SEEN_S && Math.hypot(last.x - p.x, last.z - p.z) > 1;
+            const wp = steer(nav, f.walk, p, fresh ? last! : T, dt);
+            mx = wp.x - p.x; mz = wp.z - p.z;
+          } else if (f.tac === 'flank' && d > f.st.reach + 0.3) {
+            // A flanker comes round your side, then steps in once it's there (or you've turned to it).
+            const slot = this.slotPoint(f, T), sd = slot ? Math.hypot(slot.x - p.x, slot.z - p.z) : 0;
+            if (slot && sd > 0.7 && d > 1.4) { const wp = steer(nav, f.walk, p, slot, dt); mx = wp.x - p.x; mz = wp.z - p.z; sp *= 1.1; }
+            else { mx = dx; mz = dz; }
+          } else if (f.tac === 'hang' && !this.alive.some((o) => o.tac === 'press' && o.tgt === f.tgt && o.root.position.distanceTo(T) < o.st.reach + 0.6)) {
+            // A coward hangs back until someone else is on you, then darts in.
+            if (d > 3.6) { mx = dx; mz = dz; } else if (d < 2.8) { mx = -dx; mz = -dz; sp *= 0.7; }
+          } else if (d > want && d > 0.75) {
             mx = dx; mz = dz;
-            if (f.flank && sees && d > 1.8) { const a = f.flank * Math.min(1, (d - 1.5) / 3), c = Math.cos(a), sn = Math.sin(a); mx = dx * c - dz * sn; mz = dx * sn + dz * c; }   // packs come at you from the sides
+            if (f.flank && d > 1.8) { const a = f.flank * Math.min(1, (d - 1.5) / 3), c = Math.cos(a), sn = Math.sin(a); mx = dx * c - dz * sn; mz = dx * sn + dz * c; }   // packs come at you from the sides
           }
           if (f.role === 'shaman' && d < 4.5 && sees) { mx = -dx; mz = -dz; }
           if (ranged) aim = (sees || corner.side !== 0) && d < f.st.range;
@@ -448,11 +563,11 @@ export class Goblins {
           if (f.windup > 0) {
             f.windup -= dt; pose = 'punch'; mx = mz = 0;
             if (f.windup <= 0 && d < f.st.reach + 0.6) {
-              const dmg = damageRoll(f.st.damage) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg;
+              const dmg = damageRoll(f.st.damage, this.rng) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg;
               if (!mine) this.w.hurtFriend?.(tg.id!, dmg, f);
               else {
                 this.w.hurt(dmg, f, f.st.slowOnHit, f.root.position);
-                if (this.band >= 3 && Math.random() < 0.18) this.w.douse?.();
+                if (this.band >= 3 && this.rng() < 0.18) this.w.douse?.();
               }
               if (f.role === 'captain' && !f.combo) { f.combo = true; f.windup = 0.28; }   // a second blow straight after
               else f.combo = false;
@@ -463,6 +578,14 @@ export class Goblins {
             else if (!ranged && d < f.st.reach + 0.3) { f.windup = 0.35; f.cd = f.st.cooldown; }
           }
         }
+      }
+      else if (f.state === 'search' && f.heard) {
+        // Heard something: walk over to look (slower, wary), look around a while, then settle there.
+        f.searchT -= dt;
+        const hd = Math.hypot(f.heard.x - p.x, f.heard.z - p.z);
+        if (hd > 0.8) { const wp = steer(nav, f.walk, p, f.heard, dt); mx = wp.x - p.x; mz = wp.z - p.z; sp *= 0.6; }
+        else f.root.rotation.y += dt * 1.6 * ((f.v.seed & 1) ? 1 : -1);
+        if (f.searchT <= 0) { f.state = 'idle'; f.heard = null; f.walk.path = null; }
       }
       // Keep apart from each other.
       for (const o of this.list) {
@@ -484,7 +607,7 @@ export class Goblins {
     // Snares: step in one and it bites and holds you a moment.
     for (const s of [...this.snares]) {
       if (Math.hypot(P.x - s.mesh.position.x, P.z - s.mesh.position.z) < 0.45) {
-        this.w.hurt(damageRoll(s.die), s.by, 2, null); this.w.say('A snare snaps shut on your ankle!');
+        this.w.hurt(damageRoll(s.die, this.rng), s.by, 2, null); this.w.say('A snare snaps shut on your ankle!');
         this.group.remove(s.mesh); this.snares.splice(this.snares.indexOf(s), 1);
       }
     }
@@ -507,12 +630,12 @@ export class Goblins {
       const T = 0.8; vel = new THREE.Vector3((to.x - from.x) / T, (to.y - from.y) / T + 0.5 * 9.8 * T, (to.z - from.z) / T);
     } else {
       const err = 0.05 + Math.max(0, -f.st.aim);   // an eyepatch costs aim
-      vel = to.sub(from).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 2 * err).multiplyScalar(f.st.shot);
+      vel = to.sub(from).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), (this.rng() - 0.5) * 2 * err).multiplyScalar(f.st.shot);
     }
     const mesh = new THREE.Mesh(bomb ? BOMB_GEO : f.st.weapon === 'bow' ? ARROW_GEO : SHOT_GEO, bomb ? BOMB_MAT : f.st.weapon === 'bow' ? ARROW_MAT : SHOT_MAT);
     mesh.position.copy(from); mesh.raycast = () => {}; mesh.name = bomb ? 'bomb' : 'shot';
     this.group.add(mesh);
-    this.shots.push({ mesh, vel, dmg: damageRoll(f.st.damage) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg, by: f, bomb, fuse: f.st.fuse || 2, landed: false });
+    this.shots.push({ mesh, vel, dmg: damageRoll(f.st.damage, this.rng) + this.leaderBonus(f) + this.dmgBonus + f.gearDmg, by: f, bomb, fuse: f.st.fuse || 2, landed: false });
     void d;
   }
 

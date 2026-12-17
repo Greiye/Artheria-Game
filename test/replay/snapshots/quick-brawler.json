@@ -1,0 +1,117 @@
+{
+  "name": "quick-brawler",
+  "seed": 7,
+  "run": 101,
+  "floor": 0,
+  "style": "brawler",
+  "outcome": "cleared",
+  "seconds": 17.57,
+  "player": {
+    "hp": 5,
+    "damageTaken": 5,
+    "hitsTaken": 2,
+    "slowed": 0,
+    "swings": 20,
+    "cutsLanded": 21,
+    "boltsShot": 0,
+    "boltsLanded": 0,
+    "boltsTurned": 0,
+    "stolen": 0,
+    "heardYou": 2,
+    "kills": [
+      "3.13s Nettle",
+      "7.93s Wick",
+      "10.63s Dob",
+      "15.33s Grub",
+      "16.7s Soot the Scholar",
+      "17.57s Klik"
+    ],
+    "said": {
+      "shrieks": 1,
+      "squeals": 1,
+      "falls": 1,
+      "catches": 1
+    },
+    "at": [
+      398.97,
+      -14.74
+    ]
+  },
+  "tactics": {
+    "press": 24.97
+  },
+  "goblins": [
+    {
+      "name": "Klik",
+      "behaviour": "rusher",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        398.08,
+        -13.75
+      ]
+    },
+    {
+      "name": "Soot the Scholar",
+      "behaviour": "mimic",
+      "role": "none",
+      "hp": 5,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        398.9,
+        -13.01
+      ]
+    },
+    {
+      "name": "Dob",
+      "behaviour": "leader",
+      "role": "none",
+      "hp": 8,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        403.63,
+        -1.76
+      ]
+    },
+    {
+      "name": "Wick",
+      "behaviour": "coward",
+      "role": "none",
+      "hp": 8,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        393.36,
+        -1.89
+      ]
+    },
+    {
+      "name": "Nettle",
+      "behaviour": "rusher",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        390.15,
+        13.05
+      ]
+    },
+    {
+      "name": "Grub",
+      "behaviour": "archer",
+      "role": "none",
+      "hp": 5,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        403.73,
+        -15.7
+      ]
+    }
+  ]
+}

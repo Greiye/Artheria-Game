@@ -6,6 +6,11 @@ Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSIO
 
 - The library's last shelves now hold **Shared lore**: the TTRPG Session Tool's table and creature pages (`content/table/`, `content/creatures/`), lore bundle v1 files in `content/shared-lore/` (TTRPG tool, MLLM-Texttale, lore repo), and bundles a player imports in **Extras → Shared lore** (kept in that browser only). Every entity but items becomes a readable red book credited to its app; characters are books, not aisle figures. GM notes and GM/DM sections are never read. Up to 120 books are shelved; links from other books still open the rest. `src/sharedLore.ts`, test `test/unit/sharedLore.test.ts`.
 
+## Game portals (Mike 2026-12-16)
+
+- The 3D world is the hub for Mike's other games. A game portal is a stone ring with a signpost; walk into its circle and a prompt asks "Leave for <game>?". Stay steps you back out; Go saves and opens the game with `from=artheria` and a `return` address. Coming back with `?arrive=<id>` greets you once.
+- First portal: Iron Sparrow, in Aralon east of the green (25, 4). Registry `src/world/gamePortals.ts`, runtime `src/app/gamePortals.ts`. Tests `test/unit/gamePortals.test.ts`, `test/e2e-game-portals.mjs` (also in the smoke run).
+
 ## Lore bundle adapter (Mike 2026-12-16)
 
 - `src/loreAdapter.ts` converts the library (books and artifacts) and `content/items.json` to and from lore bundle v1, the lore format shared with the TTRPG Session Tool, MLLM-Texttale and the lore repo (Greiye/lore-schema, vendored as `src/loreSchema.ts`). Converter only: nothing in play, the town or saves uses it yet. Test `test/unit/loreAdapter.test.ts`.
