@@ -26,6 +26,7 @@ import { buildKavik } from './kavik';
 import { BUILDING_POOL, planTown, renderPrefab, onPrefab, texFor } from './buildings';
 import { prefabColliders } from './prefab';
 import { TOWN_EXITS, WAGON_STOPS } from './regions';
+import { GAME_PORTALS } from './gamePortals';
 import { PALENGKE } from '../langs/tagalog';
 import { TEAHOUSE } from '../langs/japanese';
 import { GALLERY } from '../campfire/gallery';
@@ -243,6 +244,7 @@ export function buildWorld(): World {
     [GALLERY.x, GALLERY.z, 8], [DOJO.x, DOJO.z, 8], [SKILL_TABLE.x, SKILL_TABLE.z, 5],
     ...QUEST.clues.map((c) => [c.at[0], c.at[2], 3] as [number, number, number]),
     ...Object.values(QUEST.leads).map((l) => [l.at[0], l.at[2], 4] as [number, number, number]),
+    ...GAME_PORTALS.filter((g) => g.region === 'town').map((g) => [g.at[0], g.at[1], g.radius + 4] as [number, number, number]),
   ];
   const prefabs = planTown(BUILDING_POOL, {
     blocked: (x, z, pad) => clearBase(x, z, pad) || keepOut.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + pad),

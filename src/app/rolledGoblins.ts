@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { lore } from '../lore';
 import { audio } from '../audio';
 import { ITEMS } from '../inventory';
-import { Goblins, type FoeWorld } from '../foes/goblins';
+import { Goblins, footsteps, type FoeWorld } from '../foes/goblins';
+import { navFor } from '../foes/nav';
 import { rollGoblin } from '../traits/goblin';
 import { seedOf } from '../traits/roll';
 import { haptics } from '../input/haptics';
@@ -21,6 +22,10 @@ export function setupRolledGoblins(deps: RolledGoblinsDeps) {
   let delveHp = DELVE_HP, slowT = 0, hurtFlash = 0;
   const goblinWorld: FoeWorld = {
     walkable: (x, z) => deps.dungeon.walkable(x, z),
+    // Smarter goblins (2026-12-16): they path round walls, hear your steps (sneak to stay quiet) and hunt as a pack.
+    nav: () => deps.dungeon.layout ? navFor(deps.dungeon.layout, goblinWorld.walkable) : null,
+    noise: () => footsteps(deps.player.sneaking, deps.player.hSpeed),
+    sneaking: () => deps.player.sneaking,
     colliders: deps.world.colliders,   // B42: goblins lean at the same wall edges
     player: deps.player.pos,
     aiming: () => deps.crossbow.ads,
@@ -77,10 +82,13 @@ export function setupRolledGoblins(deps: RolledGoblinsDeps) {
   // Round D4 (leader): a goblin's blow on a friend goes to their screen, which takes it as its own goblin's blow.
   goblinWorld.hurtFriend = (id, dmg, by) => deps.friends.room?.send('ouch', [goblins.list.indexOf(by), dmg], id);
   const goblins = new Goblins(deps.world.scene, goblinWorld);
+  // Loud things carry: a crossbow's twang, a blade ringing off a goblin (or cutting air).
+  for (const c of [deps.crossbow, deps.crossbow2]) { const was = c.onFire; c.onFire = () => { was(); if (deps.inDungeon) goblins.noise(deps.player.pos, 9); }; }
   for (const s of [deps.sword, deps.sword2]) {
     s.foes = () => goblins.alive.map((f) => f.root.position);
     s.slash = (c) => {
       const n = goblins.slash(c.from, c.fwd, c.reach, c.arc, c.damage + (deps.imbued('hunger') ? 1 : 0), c.heavy).length;
+      if (deps.inDungeon) goblins.noise(deps.player.pos, n ? 6 : 3);
       if (n && deps.descent) deps.descent.swordHits += n;
       if (n && deps.imbued('drink')) delveHp = Math.min(DELVE_HP, delveHp + 1);   // F1 the drinking edge
       return n;

@@ -5,7 +5,7 @@
   "floor": 5,
   "style": "brawler",
   "outcome": "cleared",
-  "seconds": 20.63,
+  "seconds": 22.33,
   "player": {
     "hp": 4,
     "damageTaken": 6,
@@ -17,12 +17,13 @@
     "boltsLanded": 0,
     "boltsTurned": 0,
     "stolen": 0,
+    "heardYou": 1,
     "kills": [
-      "4.2s Brack the Dandy",
-      "9.8s Dob",
-      "13.43s Snik",
-      "14.83s Scab",
-      "20.63s Skree"
+      "4.27s Brack the Dandy",
+      "10.23s Dob",
+      "14.97s Scab",
+      "16.4s Snik",
+      "22.33s Skree"
     ],
     "said": {
       "catches": 2,
@@ -31,9 +32,13 @@
       "falls": 1
     },
     "at": [
-      402.99,
-      7.95
+      403.14,
+      8
     ]
+  },
+  "tactics": {
+    "hang": 1.6,
+    "press": 18.53
   },
   "goblins": [
     {
@@ -44,8 +49,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        416.9,
-        -1.68
+        414.33,
+        -0.34
       ]
     },
     {
@@ -56,8 +61,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        416.35,
-        -8.44
+        420.84,
+        -7.71
       ]
     },
     {
@@ -68,8 +73,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        395.3,
-        -1.65
+        395.67,
+        -1.69
       ]
     },
     {
@@ -80,8 +85,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        399.11,
-        -6.31
+        399.16,
+        -6.32
       ]
     },
     {
@@ -92,8 +97,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        402.8,
-        9.75
+        402.74,
+        9.77
       ]
     }
   ]

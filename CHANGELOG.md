@@ -5,9 +5,14 @@ Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSIO
 ## Prefab buildings (Mike 2026-12-16)
 
 - `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's starter set, merged there in #21: burgh row house, burgh tenement, watch house). The reader matches Iron Sparrow's `src/world/grid/prefab.js` field for field. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
-- Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
+- Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations, the game portals and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
 - Dungeon: the biggest plain hall may hold the ruin of one, cut to low walls you can climb, with a metre of walkway round it.
 - Add a building: drop its `.building.json` into `content/buildings/`. Test `test/unit/prefab.test.ts`.
+
+## Game portals (Mike 2026-12-16)
+
+- The 3D world is the hub for Mike's other games. A game portal is a stone ring with a signpost; walk into its circle and a prompt asks "Leave for <game>?". Stay steps you back out; Go saves and opens the game with `from=artheria` and a `return` address. Coming back with `?arrive=<id>` greets you once.
+- First portal: Iron Sparrow, in Aralon east of the green (25, 4). Registry `src/world/gamePortals.ts`, runtime `src/app/gamePortals.ts`. Tests `test/unit/gamePortals.test.ts`, `test/e2e-game-portals.mjs` (also in the smoke run).
 
 ## Lore bundle adapter (Mike 2026-12-16)
 

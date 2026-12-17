@@ -5,25 +5,26 @@
   "floor": 0,
   "style": "brawler",
   "outcome": "cleared",
-  "seconds": 18.03,
+  "seconds": 17.57,
   "player": {
     "hp": 5,
     "damageTaken": 5,
     "hitsTaken": 2,
     "slowed": 0,
-    "swings": 21,
+    "swings": 20,
     "cutsLanded": 21,
     "boltsShot": 0,
     "boltsLanded": 0,
     "boltsTurned": 0,
     "stolen": 0,
+    "heardYou": 2,
     "kills": [
       "3.13s Nettle",
-      "7.97s Wick",
-      "10.7s Dob",
-      "15.37s Grub",
-      "16.73s Soot the Scholar",
-      "18.03s Klik"
+      "7.93s Wick",
+      "10.63s Dob",
+      "15.33s Grub",
+      "16.7s Soot the Scholar",
+      "17.57s Klik"
     ],
     "said": {
       "shrieks": 1,
@@ -32,9 +33,12 @@
       "catches": 1
     },
     "at": [
-      398.59,
-      -14.47
+      398.97,
+      -14.74
     ]
+  },
+  "tactics": {
+    "press": 24.97
   },
   "goblins": [
     {
@@ -45,8 +49,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        397.32,
-        -13.05
+        398.08,
+        -13.75
       ]
     },
     {
@@ -57,8 +61,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        398.6,
-        -13
+        398.9,
+        -13.01
       ]
     },
     {
@@ -69,8 +73,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        403.43,
-        -1.74
+        403.63,
+        -1.76
       ]
     },
     {
@@ -81,8 +85,8 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        392.45,
-        -1.35
+        393.36,
+        -1.89
       ]
     },
     {
@@ -105,7 +109,7 @@
       "state": "dead",
       "hpLeft": 0,
       "at": [
-        403.51,
+        403.73,
         -15.7
       ]
     }
