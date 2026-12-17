@@ -2,6 +2,13 @@
 
 Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSION`.
 
+## Prefab buildings (Mike 2026-12-16)
+
+- `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's starter set, merged there in #21: burgh row house, burgh tenement, watch house). The reader matches Iron Sparrow's `src/world/grid/prefab.js` field for field. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
+- Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations, the game portals and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
+- Dungeon: the biggest plain hall may hold the ruin of one, cut to low walls you can climb, with a metre of walkway round it.
+- Add a building: drop its `.building.json` into `content/buildings/`. Test `test/unit/prefab.test.ts`.
+
 ## Shared lore shelf (Mike 2026-12-16)
 
 - The library's last shelves now hold **Shared lore**: the TTRPG Session Tool's table and creature pages (`content/table/`, `content/creatures/`), lore bundle v1 files in `content/shared-lore/` (TTRPG tool, MLLM-Texttale, lore repo), and bundles a player imports in **Extras → Shared lore** (kept in that browser only). Every entity but items becomes a readable red book credited to its app; characters are books, not aisle figures. GM notes and GM/DM sections are never read. Up to 120 books are shelved; links from other books still open the rest. `src/sharedLore.ts`, test `test/unit/sharedLore.test.ts`.
