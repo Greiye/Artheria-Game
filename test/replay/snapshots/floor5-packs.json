@@ -1,0 +1,105 @@
+{
+  "name": "floor5-packs",
+  "seed": 4242,
+  "run": 5,
+  "floor": 5,
+  "style": "brawler",
+  "outcome": "cleared",
+  "seconds": 22.33,
+  "player": {
+    "hp": 4,
+    "damageTaken": 6,
+    "hitsTaken": 2,
+    "slowed": 0,
+    "swings": 18,
+    "cutsLanded": 16,
+    "boltsShot": 0,
+    "boltsLanded": 0,
+    "boltsTurned": 0,
+    "stolen": 0,
+    "heardYou": 1,
+    "kills": [
+      "4.27s Brack the Dandy",
+      "10.23s Dob",
+      "14.97s Scab",
+      "16.4s Snik",
+      "22.33s Skree"
+    ],
+    "said": {
+      "catches": 2,
+      "squeals": 2,
+      "shrieks": 1,
+      "falls": 1
+    },
+    "at": [
+      403.14,
+      8
+    ]
+  },
+  "tactics": {
+    "hang": 1.6,
+    "press": 18.53
+  },
+  "goblins": [
+    {
+      "name": "Snik",
+      "behaviour": "coward",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        414.33,
+        -0.34
+      ]
+    },
+    {
+      "name": "Scab",
+      "behaviour": "coward",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        420.84,
+        -7.71
+      ]
+    },
+    {
+      "name": "Brack the Dandy",
+      "behaviour": "archer",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        395.67,
+        -1.69
+      ]
+    },
+    {
+      "name": "Dob",
+      "behaviour": "skirmisher",
+      "role": "none",
+      "hp": 8,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        399.16,
+        -6.32
+      ]
+    },
+    {
+      "name": "Skree",
+      "behaviour": "leader",
+      "role": "none",
+      "hp": 6,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        402.74,
+        9.77
+      ]
+    }
+  ]
+}
