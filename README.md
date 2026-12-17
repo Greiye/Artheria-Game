@@ -67,8 +67,9 @@ On touch screens, the left thumb is a joystick and the right thumb drags to look
 ## Content
 
 - **Lore:** `content/lore/*.md`. Templates are in `content/templates/`, and shelving is in `content/shelves.json`. Edit on github.com and commit; the site rebuilds in 1–2 minutes. A bad file fails the build with a plain message, and the live site keeps the last good version.
-- **Creatures:** `content/creatures/*.md`, one page per people, beast, monster or person, written and read by the TTRPG Session Tool's Creature Designer (template `content/templates/creature.md`, notes in `content/creatures/README.md`). The library build does not read this folder.
-- **Table lore:** `content/table/*.md`, NPCs, places and items pushed from the TTRPG Session Tool's Lore tab (notes in `content/table/README.md`). The tool also pulls `content/lore/` and `content/artifacts/` into its Lore tab. The library build does not read this folder.
+- **Creatures:** `content/creatures/*.md`, one page per people, beast, monster or person, written and read by the TTRPG Session Tool's Creature Designer (template `content/templates/creature.md`, notes in `content/creatures/README.md`). The library shelves pages with front matter and a title as Shared lore books (GM sections left out).
+- **Table lore:** `content/table/*.md`, NPCs, places and items pushed from the TTRPG Session Tool's Lore tab (notes in `content/table/README.md`). The tool also pulls `content/lore/` and `content/artifacts/` into its Lore tab. The library shelves these pages as Shared lore books too.
+- **Shared lore bundles:** `content/shared-lore/*.json`, lore bundle v1 exports from the TTRPG Session Tool or MLLM-Texttale (notes in `content/shared-lore/README.md`). Players can also import one on their device from Extras → Shared lore.
 - **Quest text:** `content/quest/`. Roll tables are in `content/rolltables/`.
 - **Models:** put `public/models/<slot>.glb` in the repo and it replaces that slot's placeholder:
   - slots: `natalie`, `hero`, `kavik`, `pedlar`, `stagecoach`, `witch`, `sword` and `player`;
