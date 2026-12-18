@@ -36,6 +36,16 @@ Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSIO
 One merged entry for the roadmap work. The corner label shows the current build version (`VERSION` 0.16,
 Mike 2026-10-28; batch B 2026-10-31; batch C 2026-11-01; batch D 2026-11-01; B26 2026-11-02). Spec doc v0.06.
 
+### v0.16 changelog, part 71: B58, the Monk's combat deck (Mike 2026-11-09, "Do all")
+- Monks build their own combos. You stand in one of four stances (Front Left, Front Right, Back Left, Back Right); each limb button throws the move your deck holds for that stance, every move ends in a stance, and the next press reads that stance's slots. 4 stances x 4 limbs = 16 slots. A string is four hits at most, then it must recover.
+- Hold a limb through the wind-up to charge the move: slower, harder, and it breaks a guard (it glows while it winds up). Tap back just as a hit lands to parry: the attacker reels and you get stamina back; a parry at nothing costs stamina.
+- Stamina for every fighter and every profession, shown as a thin bar under each health bar. Attacks and sidesteps spend it and it returns after half a second's rest. Out of stamina, moves come out four frames slower and the next blocked hit breaks your guard (the bar flashes). Kavik backs off behind his guard when his is low and comes for you when yours is gone.
+- Moves are learned from foes: block or parry one of Kavik's moves three times and it joins your library, with a toast. You start with 8 of the 22; Kavik now throws the rest of his list and longer strings so every move can be met.
+- The dojo has a meditation mat. A Monk sits on it (cross-legged, breathing, the camera swinging slowly round) to edit up to three named decks in a panel on the right: each move shows wind-up, damage, reach, height, stamina, end stance and tags, and the panel lists the strings the deck produces. "Show it" has a pale copy of you stand beside the mat and perform the string.
+- Saved per profile as `gametool.monkdeck`, so it is in profile files and the full backup. A save from before the deck opens with the starter deck and a damaged one is mended (no data version bump needed: nothing old changes shape). Each move's data carries an `anim` key and a `credit`, so a clip recorded from a friend can replace it later.
+- For now the deck is for the spar with Kavik; goblin duels and the other professions' spars play as before, apart from stamina. Not built yet (waiting on three answers in the proposal): free movement and dodge, guard on a held button, the behind-the-shoulder camera, and fights against up to three foes. The panel is in English only.
+- New suite e2e-monk-deck (33 checks).
+
 ### v0.16 changelog, part 70: unit tests for the pure logic (Mike 2026-11-25, refactor survey item 5)
 - No change to play. 27 fast unit tests (vitest, under a second) in `test/unit/`: save migrations and the 500 crowns start (`src/migrate.ts`, `src/economy.ts`), the descent's numbers (bands, camps, guardians, flux, gifts, lost gear), and seeds and roll tables (the same seed always gives the same dungeon floor, goblin and townsperson; every room is reachable from the entrance).
 - `npm run test:unit`; the smoke check runs them first on every pull request.
