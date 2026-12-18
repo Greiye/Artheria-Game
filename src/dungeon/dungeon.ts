@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { pixelTexture } from '../tex/pixel';
 import type { Collider } from '../world/index';
-import { generate, isFloor, N, CELL, mulberry32, type Layout, type Room, type Theme } from './gen';
+import { BUILDING_POOL, prefabMeshes } from '../world/buildings';
+import { prefabColliders, ruinOf } from '../world/prefab';
+import { generate, isFloor, walkableAt, N, CELL, ORIGIN_X, ORIGIN_Z, mulberry32, type Layout, type Room, type Theme } from './gen';
 
 // B15 in Three.js: the seeded dungeon under the Ruined Library, built 400 m east of the glade (past the
 // camera's far plane, so the two never draw together). Painted light like the figures: tiles are unlit,
 // and each one's brightness comes from nearby torches plus a little wall occlusion, stored in instance
 // colours. Five draw calls: floor, walls, ceiling, torches, props.
-const ORIGIN = new THREE.Vector3(400, 0, 0);
+const ORIGIN = new THREE.Vector3(ORIGIN_X, 0, ORIGIN_Z);
 export const THEME: Record<Theme, { floor: string; wall: string; torch: string; liquid: string; fog: string }> = {
   Ancient: { floor: '#C9B48A', wall: '#B8A07A', torch: '#FFB347', liquid: '#3F7FB0', fog: '#1A1510' },
   Frost: { floor: '#AFC4D6', wall: '#9FB4C8', torch: '#9FE8FF', liquid: '#BFEFFF', fog: '#0E1620' },
@@ -142,6 +144,21 @@ export class Dungeon {
       }
     }
     for (let i = h; i < this.hits.length; i++) this.hits[i].visible = false;
+    // Mike 2026-12-16: the biggest plain hall may hold the ruin of a building from a building file, cut to low walls you
+    // can climb (goblins walk through them; nothing spawns on its own spot). A walkway of a metre stays round it.
+    const RB = mulberry32(L.seed ^ 0xb11d), halls = L.rooms.filter((r) => r.tag === 'hall').sort((a, b) => b.w * b.h - a.w * a.h);
+    const pre = BUILDING_POOL.length ? BUILDING_POOL[Math.floor(RB() * BUILDING_POOL.length)] : null;
+    for (const r of pre ? halls : []) {
+      const W = r.w * CELL - 2, D = r.h * CELL - 2;
+      const ry = pre!.w <= W && pre!.d <= D ? 0 : pre!.d <= W && pre!.w <= D ? Math.PI / 2 : null;
+      if (ry === null) continue;
+      const a = cellToWorld(r.x, r.y), b = cellToWorld(r.x + r.w - 1, r.y + r.h - 1), at = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, ry: ry + (RB() < 0.5 ? Math.PI : 0) };
+      const ruin = ruinOf(pre!, 1.4, RB);
+      const tint = new THREE.Color(T.wall).multiplyScalar(Math.max(0.35, light(new THREE.Vector3(at.x, 0, at.z)) * 0.9));
+      this.group.add(...prefabMeshes(ruin, at, tint));
+      this.colliders.push(...prefabColliders(ruin, at, { climb: 1.4 }));
+      break;
+    }
     const torches = new THREE.Mesh(mergeGeometries(tg), new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.flames = new THREE.Mesh(mergeGeometries(flameG), new THREE.MeshBasicMaterial({ vertexColors: true }));
     this.group.add(floor, wall, ceiling, torches, this.flames);
@@ -167,13 +184,7 @@ export class Dungeon {
   }
   /** Floor (not rock) at world (x, z), with a little margin from the walls. */
   walkable(x: number, z: number, margin = 0.3): boolean {
-    const L = this.layout;
-    if (!L) return false;
-    for (const [mx, mz] of [[margin, 0], [-margin, 0], [0, margin], [0, -margin]]) {
-      const cx = Math.floor((x + mx - ORIGIN.x) / CELL + N / 2), cy = Math.floor((z + mz - ORIGIN.z) / CELL + N / 2);
-      if (!isFloor(L, cx, cy)) return false;
-    }
-    return true;
+    return !!this.layout && walkableAt(this.layout, x, z, margin);
   }
   /** B48: index of the room the world point (x, z) stands in, or -1 in a corridor. */
   roomOf(x: number, z: number): number {

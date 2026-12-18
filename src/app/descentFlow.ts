@@ -2,7 +2,6 @@
 // main.ts passes what it owns as getters, so nothing is read before it exists.
 import * as THREE from 'three';
 import { STAIRS } from '../world/stairs';
-import { STARTING_CROWNS } from '../economy';
 import { audio } from '../audio';
 import { saveCharacter } from '../character';
 import { ITEMS } from '../inventory';
@@ -16,6 +15,7 @@ import { type Layout } from '../dungeon/gen';
 import { haptics } from '../input/haptics';
 import { Thrower } from '../sling';
 import { CROWN } from '../shop';
+import { STARTING_CROWNS } from '../economy';
 import { FLOORS, band, BAND_NOTE, hpMul, dmgBonus, maxFoesFor, newDescent, saveRecord, addFallen, addSurvivor, isCamp, fluxFor, FLUX_NOTE, GUARDIAN_NAMES, carryOff, GIFTS, hasGift, type Descent, type Flux } from '../delve/descent';
 import { ScrollPicker, offerScrolls, type ScrollSlot } from '../delve/scrolls';
 import { DescentCine } from '../cinematic/descend';

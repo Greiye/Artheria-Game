@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// §6.2 / F5.2 / H6: `npm run lore` — read every contribution and write content/lore/index.json, the one
-// index the game loads (browsers cannot list folders). One loader for all §6.1 types:
+// §6.2 / F5.2 / H6: `npm run lore` — read every contribution and write content/lore/index.json, the bundled
+// index the game falls back to when the lore repo can't be reached (src/loreRemote.ts). One loader for all §6.1 types:
 //   content/lore/*.md       type: lore (red books)
 //   content/artifacts/*.md  type: character | song | food | art
 // Files starting with "_" are skipped. Errors are plain language, one line each: the file, the field, the fix.

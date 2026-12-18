@@ -1,0 +1,108 @@
+{
+  "name": "floor11-slingers",
+  "seed": 911,
+  "run": 11,
+  "floor": 11,
+  "style": "shooter",
+  "outcome": "fell",
+  "seconds": 15.1,
+  "player": {
+    "hp": 0,
+    "damageTaken": 10,
+    "hitsTaken": 3,
+    "slowed": 0,
+    "swings": 0,
+    "cutsLanded": 0,
+    "boltsShot": 8,
+    "boltsLanded": 8,
+    "boltsTurned": 0,
+    "stolen": 0,
+    "heardYou": 0,
+    "kills": [
+      "9.1s Gutch"
+    ],
+    "said": {
+      "shrieks": 1,
+      "falls": 1
+    },
+    "at": [
+      410.8,
+      7.98
+    ]
+  },
+  "tactics": {},
+  "goblins": [
+    {
+      "name": "Gutch, Pot-lid Guard",
+      "behaviour": "archer",
+      "role": "guard",
+      "hp": 10,
+      "state": "idle",
+      "hpLeft": 10,
+      "at": [
+        385,
+        3
+      ]
+    },
+    {
+      "name": "Pib the Plague-Crowned",
+      "behaviour": "rusher",
+      "role": "none",
+      "hp": 15,
+      "state": "idle",
+      "hpLeft": 15,
+      "at": [
+        387,
+        3
+      ]
+    },
+    {
+      "name": "Moll the Dandy",
+      "behaviour": "archer",
+      "role": "none",
+      "hp": 9,
+      "state": "idle",
+      "hpLeft": 9,
+      "at": [
+        389,
+        3
+      ]
+    },
+    {
+      "name": "Imp, Slinger",
+      "behaviour": "rusher",
+      "role": "slinger",
+      "hp": 9,
+      "state": "chase",
+      "hpLeft": 0.3,
+      "at": [
+        410.5,
+        2.44
+      ]
+    },
+    {
+      "name": "Gutch",
+      "behaviour": "leader",
+      "role": "none",
+      "hp": 14,
+      "state": "dead",
+      "hpLeft": 0,
+      "at": [
+        399.61,
+        11.69
+      ]
+    },
+    {
+      "name": "Wick, Slinger",
+      "behaviour": "leader",
+      "role": "slinger",
+      "hp": 10,
+      "state": "idle",
+      "hpLeft": 10,
+      "at": [
+        407,
+        -13
+      ]
+    }
+  ]
+}

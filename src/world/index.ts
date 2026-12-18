@@ -20,9 +20,18 @@ import { ivyFace, mossTop, mossFoot, flushIvyMoss } from './decor';
 import { groundMaterial, outcrop } from './land';
 import QUEST from '../../content/quest/missing-party.json';
 import { buildSmoke, type Smoke } from './smoke';
-import { buildTown, townClear, TOWN_LOTS, GATE, type Town } from './town';
+import { buildTown, townClear, TOWN_LOTS, GATE, GREEN, type Town } from './town';
 import { buildRiver, riverClear, WINDMILL, type River } from './river';
 import { buildKavik } from './kavik';
+import { BUILDING_POOL, planTown, renderPrefab, onPrefab, texFor } from './buildings';
+import { prefabColliders } from './prefab';
+import { TOWN_EXITS, WAGON_STOPS } from './regions';
+import { GAME_PORTALS } from './gamePortals';
+import { PALENGKE } from '../langs/tagalog';
+import { TEAHOUSE } from '../langs/japanese';
+import { GALLERY } from '../campfire/gallery';
+import { DOJO } from '../dojo/dojo';
+import { SKILL_TABLE } from '../skills/skills';
 import { sinkGround } from './stairs';
 
 // Rebuild R2 (docs/vision.md, docs/rebuild-plan.md): the start glade in the new look.
@@ -217,7 +226,7 @@ export function buildWorld(): World {
   pave(-2.9, LIB.front + 0.8, 0.22);
 
   // Keep-out zone for scattered props: the old dais clearing + path + spawn + library and its forecourt.
-  const clear = (x: number, z: number, pad: number) => Math.hypot(x, z) < 4.5 + pad || (Math.abs(x) < 2 + pad && z > LIB.front && z < 12 + pad)
+  const clearBase = (x: number, z: number, pad: number) => Math.hypot(x, z) < 4.5 + pad || (Math.abs(x) < 2 + pad && z > LIB.front && z < 12 + pad)
     || (Math.abs(x) < LIB.w / 2 + 2 + pad && z < LIB.front + 4 + pad && z > back - 2 - pad)
     // Phases B–E: the camp, the gallery hall, the quest's forest tracks and its two outdoor leads.
     || (x > -11 - pad && x < -3 + pad && z > -7 - pad && z < 5 + pad) || (x > 9.5 - pad && x < 20.5 + pad && z > 2 - pad && z < 10 + pad)
@@ -228,6 +237,25 @@ export function buildWorld(): World {
     || riverClear(x, z, pad)   // references review: the river and the windmill
     || Math.hypot(x - PERCH.x, z - PERCH.z) < PERCH.r + pad   // the skyrunner perch
     || rangeClear(x, z, pad);   // Mike 2026-11-06: Candor's archery range
+  // Mike 2026-12-16: prefab buildings from building files (content/buildings, src/world/buildings.ts) on the town's
+  // outskirts, door toward the green, clear of everything above, the stations below and the roads to the exits.
+  const keepOut: [number, number, number][] = [   // stations built later (main.ts) and the quest's clues and leads
+    [CARAVAN.x, CARAVAN.z, 8], [WAGON_STOPS.town!.at[0], WAGON_STOPS.town!.at[1], 5], [PALENGKE.x, PALENGKE.z, 8], [TEAHOUSE.x, TEAHOUSE.z, 8],
+    [GALLERY.x, GALLERY.z, 8], [DOJO.x, DOJO.z, 8], [SKILL_TABLE.x, SKILL_TABLE.z, 5],
+    ...QUEST.clues.map((c) => [c.at[0], c.at[2], 3] as [number, number, number]),
+    ...Object.values(QUEST.leads).map((l) => [l.at[0], l.at[2], 4] as [number, number, number]),
+    ...GAME_PORTALS.filter((g) => g.region === 'town').map((g) => [g.at[0], g.at[1], g.radius + 4] as [number, number, number]),
+  ];
+  const prefabs = planTown(BUILDING_POOL, {
+    blocked: (x, z, pad) => clearBase(x, z, pad) || keepOut.some(([kx, kz, r]) => Math.hypot(x - kx, z - kz) < r + pad),
+    colliders, centre: { x: GREEN.x, z: GREEN.z, rx: GREEN.rx + 8, rz: GREEN.rz + 8 }, limit: 36, count: 3,
+    paths: Object.values(TOWN_EXITS).map((e) => [GREEN.x, GREEN.z, e.inside[0], e.inside[1]]),
+  });
+  const clear = (x: number, z: number, pad: number) => clearBase(x, z, pad) || onPrefab(prefabs, x, z, pad + 0.5);
+  for (const { pre, at } of prefabs) {
+    renderPrefab(B, (m) => tex(texFor(m)), pre, at);
+    colliders.push(...prefabColliders(pre, at));
+  }
   // Style pass 2: the meadow gets gentle bumps, except where something stands on flat ground.
   const flatSpots: [number, number, number][] = [
     ...QUEST.clues.map((c) => [c.at[0], c.at[2], 2.5] as [number, number, number]),

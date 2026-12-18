@@ -127,7 +127,8 @@ export function setupWagon(deps: WagonDeps) {
       const root = where === 'panel' && deps.pauseGroup ? deps.$('pause').querySelector(`[data-panel="${deps.pauseGroup}"]`) : deps.$('pause').querySelector('.pause-side');
       return root ? [...root.querySelectorAll<HTMLElement>('button, input, select')].filter((b) => b.offsetParent !== null && !(b as HTMLButtonElement).disabled) : [];
     }
-    const root = deps.gateOpen ? deps.$('gateConfirm') : extras.isOpen ? extras.el : deps.state === 'title' ? deps.$('title') : null;
+    const gp = document.getElementById('gamePortalConfirm');   // Mike 2026-12-16: the game portal prompt
+    const root = deps.gateOpen ? deps.$('gateConfirm') : gp && !gp.classList.contains('hidden') ? gp : extras.isOpen ? extras.el : deps.state === 'title' ? deps.$('title') : null;
     return root ? [...root.querySelectorAll<HTMLButtonElement>('button')].filter((b) => b.offsetParent !== null && !b.disabled) : [];
   }
   // B40: a controller in any open panel (stations, the map, the journal, the books, the lore editor, the margin desk).

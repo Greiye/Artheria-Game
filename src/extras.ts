@@ -1,6 +1,8 @@
 import { escapeHtml, openSubmitSheet } from './submit';
 import './extras.css';
 import { portfolioHtml, postcard, download, fileSlug, type Piece } from './portfolio';
+import { sharedLore, sharedShelved } from './lore';
+import { importBundle, removeBundle, PER_SHELF, MAX_SHELVES } from './sharedLore';
 import { SLOTS, slotInfo, slotLabel, switchTo, clearSlot, exportSlot, fileName, importInto, exportAll, importAll, backupName, lastBackupAt, dataKept } from './profiles';
 
 // Lore-first item 4 (Mike 2026-11-05): the list leads with the lore (write, your works, wiki), then the rest.
@@ -26,7 +28,7 @@ const ASSET_CREDITS: { what: string; who: string; licence: string; href?: string
 
 export class Extras {
   readonly el: HTMLDivElement;
-  tab: 'menu' | 'inspirations' | 'evolution' | 'profiles' | 'portfolio' = 'menu';
+  tab: 'menu' | 'inspirations' | 'evolution' | 'profiles' | 'portfolio' | 'shared' = 'menu';
   /** B37: everything this profile made (main sets it: the author's name and the lore titles live there). */
   portfolio: () => { author: string; pieces: Piece[] } = () => ({ author: '', pieces: [] });
   /** B24: opened straight onto a page from the main menu, so Back returns to the menu. */
@@ -64,6 +66,8 @@ export class Extras {
       else if (b.dataset.act === 'pfCard') void this.savePostcard(Number(b.dataset.i));
       else if (b.dataset.act === 'pfSend') this.sendPiece(Number(b.dataset.i));
       else if (b.dataset.act === 'backup') this.backup();
+      else if (b.dataset.act === 'slImport') { const f = this.el.querySelector<HTMLInputElement>('#sharedFile')!; f.value = ''; f.click(); }
+      else if (b.dataset.act === 'slRemove') this.removeShared(b.dataset.name ?? '');
       else if (b.dataset.act === 'restore') { const f = this.el.querySelector<HTMLInputElement>('#backupFile')!; f.value = ''; f.click(); }
       else if (b.dataset.act?.startsWith('p')) this.profileAct(b.dataset.act, Number(b.dataset.slot));
     });
@@ -116,6 +120,7 @@ export class Extras {
         <button class="secondary" id="portfolioBtn" data-tab="portfolio">Your works</button>
         <button class="secondary" id="wikiBtn" data-act="wiki">Wiki</button>
         <button class="secondary" id="whatsNewBtn" data-act="whatsnew">What's new</button>
+        <button class="secondary" id="sharedLoreBtn" data-tab="shared">Shared lore</button>
         <button class="secondary" id="profilesBtn" data-tab="profiles">Profiles</button>
         <button class="secondary" data-tab="inspirations">Inspirations</button>
         <button class="secondary" data-tab="evolution">Evolution of the game</button>
@@ -150,6 +155,26 @@ export class Extras {
         if (slotInfo(i).active) { this.onProfileChange(); return; }
         this.note = `Imported into ${slotLabel(slotInfo(i))}.`; this.show('profiles');
       });
+    } else if (tab === 'shared') {
+      const rows = sharedLore.perBundle.map((b) => `<li class="prof"><div class="prof-head"><b>${escapeHtml(b.name)}</b><span class="fine">${b.error ? `Not shelved: ${escapeHtml(b.error)}` : `${b.books} book${b.books === 1 ? '' : 's'} · ${escapeHtml(b.app)} · ${escapeHtml(b.world)}`} · ${b.origin === 'built-in' ? 'Built in' : 'On this device'}</span></div>
+        ${b.origin === 'imported' ? `<div class="prof-acts"><button class="secondary" data-act="slRemove" data-name="${escapeHtml(b.name)}">${this.armed === 'sl:' + b.name ? 'Tap again to remove' : 'Remove'}</button></div>` : ''}</li>`).join('');
+      const extra = sharedLore.entries.length - sharedShelved;
+      this.el.innerHTML = `<div class="card narrow extras-card"><div class="eyebrow">Extras</div><h1>Shared lore</h1>
+        <p class="fine">The TTRPG Session Tool's table and creature pages, and lore exported from it, MLLM-Texttale or the lore repo (a lore bundle <code>.json</code> file), become red books on the library's last shelves, labelled Shared lore. GM notes are never read. Imported files stay in this browser only and are not part of a backup.</p>
+        <ul class="prof-list">${rows || '<li class="fine">No shared lore yet.</li>'}</ul>
+        ${extra > 0 ? `<p class="fine">The shelves hold ${MAX_SHELVES * PER_SHELF} shared books, so ${extra} more ${extra === 1 ? 'is' : 'are'} not on a shelf. Links from other books still open them.</p>` : ''}
+        ${this.note ? `<p class="prof-note" role="status">${escapeHtml(this.note)}</p>` : ''}
+        <input type="file" id="sharedFile" accept="application/json,.json" style="display:none">
+        <div class="prof-acts"><button class="primary" id="sharedImport" data-act="slImport">Import a lore file</button></div>
+        ${back}</div>`;
+      const file = this.el.querySelector<HTMLInputElement>('#sharedFile')!;
+      file.addEventListener('change', async () => {
+        const f = file.files?.[0];
+        if (!f) return;
+        const err = importBundle(f.name, await f.text());
+        if (err) { this.note = err; this.show('shared'); return; }
+        this.onProfileChange();   // reload so the library is rebuilt with the new books
+      });
     } else if (tab === 'portfolio') {
       const { pieces } = this.portfolio();
       this.el.innerHTML = `<div class="card narrow extras-card"><div class="eyebrow">Extras</div><h1>Your works</h1>
@@ -182,6 +207,10 @@ export class Extras {
       strip.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); this.go(this.index + Math.sign(e.deltaY)); } }, { passive: false });
       this.go(this.index, true);
     }
+  }
+  private removeShared(name: string) {
+    if (this.armed !== 'sl:' + name) { this.armed = 'sl:' + name; this.show('shared'); return; }
+    this.armed = ''; removeBundle(name); this.onProfileChange();
   }
   /** Lore-first item 3: when the last full backup was, and a nudge when it's been a while. */
   private backupLine(): string {

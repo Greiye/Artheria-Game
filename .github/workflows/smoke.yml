@@ -13,7 +13,8 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest is moving to Ubuntu 26.04, which Playwright 1.56 cannot install Chromium on.
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -22,9 +23,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm run test:unit
+      # Seeded replays (test/replay): layouts, goblin fights and Kavik bouts against stored snapshots.
+      - run: npm run test:replay
       - run: npm run build
       - run: npx playwright-core install --with-deps chromium
-      - run: node test/e2e-boot.mjs dist/index.html
-      - run: node test/e2e-town.mjs dist/index.html
-      - run: node test/e2e-menus.mjs dist/index.html
-      - run: node test/e2e-multiplayer.mjs dist/index.html
+      # Same runner as the nightly set, so the suites get the CI stretch (test/slow.mjs) and one retry.
+      - run: node scripts/e2e-run.mjs --only boot,town,menus,multiplayer,game-portals
+        env:
+          E2E_SLOW: '2.5'
+          E2E_RETRY: '1'

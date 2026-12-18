@@ -11,6 +11,9 @@
     "build": "npm run lore && npm run wiki && tsc --noEmit && vite build",
     "preview": "vite preview",
     "knip": "npx -y knip@5 --include exports,files",
+    "test:unit": "vitest run test/unit",
+    "test:replay": "vitest run test/replay",
+    "replay:update": "vitest run test/replay -u",
     "test:e2e": "node scripts/e2e-run.mjs"
   },
   "dependencies": {
@@ -23,6 +26,7 @@
     "playwright-core": "1.65.0",
     "typescript": "5.6.3",
     "vite": "5.4.21",
-    "vite-plugin-singlefile": "2.0.3"
+    "vite-plugin-singlefile": "2.0.3",
+    "vitest": "2.1.9"
   }
 }

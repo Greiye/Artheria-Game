@@ -2,6 +2,35 @@
 
 Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSION`.
 
+## Prefab buildings (Mike 2026-12-16)
+
+- `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's starter set, merged there in #21: burgh row house, burgh tenement, watch house). The reader matches Iron Sparrow's `src/world/grid/prefab.js` field for field. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
+- Town: each building file stands once on the outskirts, nearest the green first, door toward it, off the roads to the exits, the stations, the game portals and the quest's clues. Ground storey walls collide; upper floors and stairs are scenery for now (colliders are 2D footprints).
+- Dungeon: the biggest plain hall may hold the ruin of one, cut to low walls you can climb, with a metre of walkway round it.
+- Add a building: drop its `.building.json` into `content/buildings/`. Test `test/unit/prefab.test.ts`.
+
+## Shared lore shelf (Mike 2026-12-16)
+
+- The library's last shelves now hold **Shared lore**: the TTRPG Session Tool's table and creature pages (`content/table/`, `content/creatures/`), lore bundle v1 files in `content/shared-lore/` (TTRPG tool, MLLM-Texttale, lore repo), and bundles a player imports in **Extras → Shared lore** (kept in that browser only). Every entity but items becomes a readable red book credited to its app; characters are books, not aisle figures. GM notes and GM/DM sections are never read. Up to 120 books are shelved; links from other books still open the rest. `src/sharedLore.ts`, test `test/unit/sharedLore.test.ts`.
+
+## Game portals (Mike 2026-12-16)
+
+- The 3D world is the hub for Mike's other games. A game portal is a stone ring with a signpost; walk into its circle and a prompt asks "Leave for <game>?". Stay steps you back out; Go saves and opens the game with `from=artheria` and a `return` address. Coming back with `?arrive=<id>` greets you once.
+- First portal: Iron Sparrow, in Aralon east of the green (25, 4). Registry `src/world/gamePortals.ts`, runtime `src/app/gamePortals.ts`. Tests `test/unit/gamePortals.test.ts`, `test/e2e-game-portals.mjs` (also in the smoke run).
+
+## Lore bundle adapter (Mike 2026-12-16)
+
+- `src/loreAdapter.ts` converts the library (books and artifacts) and `content/items.json` to and from lore bundle v1, the lore format shared with the TTRPG Session Tool, MLLM-Texttale and the lore repo (Greiye/lore-schema, vendored as `src/loreSchema.ts`). Converter only: nothing in play, the town or saves uses it yet. Test `test/unit/loreAdapter.test.ts`.
+
+## Table pages (Mike 2026-11-19)
+
+- New folder `content/table/` for lore pushed from the TTRPG Session Tool's Lore tab (NPCs, places, items from play). The tool also pulls `content/lore/` and `content/artifacts/` into its Lore tab, read only. The library build does not read `content/table/`.
+
+## Creature pages (Mike 2026-11-16)
+
+- New folder `content/creatures/`: one Markdown page per people, beast, monster or named person, written and read by the Creature Designer in the TTRPG Session Tool. The library build does not read it, so these pages never block a deploy.
+- New template `content/templates/creature.md` and a first page, `goblin.md`, from *Farm Beasts* and the Bestiary.
+
 ## Live builds 0.03 to 0.16 (each round deploys to GitHub Pages; roadmap 0.03 onward + Artheria lore pass)
 
 One merged entry for the roadmap work. The corner label shows the current build version (`VERSION` 0.16,
@@ -17,6 +46,21 @@ Mike 2026-10-28; batch B 2026-10-31; batch C 2026-11-01; batch D 2026-11-01; B26
 - For now the deck is for the spar with Kavik; goblin duels and the other professions' spars play as before, apart from stamina. Not built yet (waiting on three answers in the proposal): free movement and dodge, guard on a held button, the behind-the-shoulder camera, and fights against up to three foes. The panel is in English only.
 - New suite e2e-monk-deck (33 checks).
 
+### v0.16 changelog, part 70: unit tests for the pure logic (Mike 2026-11-25, refactor survey item 5)
+- No change to play. 27 fast unit tests (vitest, under a second) in `test/unit/`: save migrations and the 500 crowns start (`src/migrate.ts`, `src/economy.ts`), the descent's numbers (bands, camps, guardians, flux, gifts, lost gear), and seeds and roll tables (the same seed always gives the same dungeon floor, goblin and townsperson; every room is reachable from the entrance).
+- `npm run test:unit`; the smoke check runs them first on every pull request.
+
+### v0.16 changelog, part 69: main.ts split and a shared projectile step (Mike 2026-11-25, refactor survey item 1)
+- No change to play. `src/main.ts` goes from 4,496 to 1,881 lines: the settings menu moves to `src/ui/settingsMenu.ts`, and travel, exits, wagon, multiplayer, speakers, talk, views, town stations, the descent flow, the knight frame, pets, cooking and the other feature sections move to `src/app/` (30 files).
+- `src/physics/projectile.ts`: the crossbow bolt, sling stone and magic missile share one swept projectile step. `src/physics/colliderGrid.ts`: the camera looks up nearby colliders from a grid instead of the whole list.
+
+### v0.16 changelog, part 68: the last red checks (Mike 2026-11-10, "Repair")
+- Natalie's first meeting: the hero stayed in shot through the cinematic (the camera turned the body back on each frame). The hero now steps out of frame as intended.
+- Townsfolk paths: walkers no longer cut through lamp posts, benches, the grindstone or the corners of buildings. Things standing close together are walked round as one, and the first and last steps of a walk are checked too.
+- Below: on a slow frame a goblin's sling stone or arrow could fly straight through you (it moved over a metre a frame and only its end point was checked). The whole step is checked now, so slow phones get hit too.
+- Tests: the skyrunner, camera and town checks wait on the game instead of a fixed time, so a slow machine no longer fails them; the town check names who clipped what.
+
+### v0.16 changelog, part 67: full test run repairs (Mike 2026-11-09, "Do all")
 - Profiles page: on a 720 px high window the three profile rows collapsed to nothing under the backup box, so you could not switch profile. The rows keep their size and the card scrolls.
 - Camera: backed against a wall, the follow camera could glide through the wall for a moment while it craned up. It now snaps over.
 - Pause: taking and dropping mouse lock in quick succession could pause the game twice. Fixed.
@@ -26,21 +70,6 @@ Mike 2026-10-28; batch B 2026-10-31; batch C 2026-11-01; batch D 2026-11-01; B26
 - Fewer draw calls: pets, perches, rock piles, the sawhorse and the coin table are each merged into one or two meshes (353 to 271 at the test spot). New helper `src/world/mergeMeshes.ts`.
 - `scripts/e2e-run.mjs` ends with a list of every failed check. Stale checks updated for the first day, the Natalie scene, pause pages and the tailor tabs; timing checks wait on the game instead of the clock.
 
-### v0.16 changelog, part 70: physics foundation (Mike 2026-11-09, "Do all")
-- Crossbow bolts, sling rocks and the Mage's missile fly through one shared step (`src/physics/projectile.ts`) at a fixed 120 steps a second, so a slow frame can no longer carry a shot through a goblin or a thin wall, and all three fall and hit the same way on every device.
-- The follow camera finds nearby walls through a grid of the town's 577 colliders (`src/physics/colliderGrid.ts`) instead of testing every one: about 0.25 ms a frame down to 0.02 ms. Checked against the old scan on 200,000 points with no difference.
-- The player's own collision step was measured at 0.04 ms a frame and left alone.
-
-### v0.16 changelog, part 69: main.ts split (Mike 2026-11-09, "Do all")
-- `src/main.ts` goes from 4,494 lines to under 1,900. Thirty-one sections moved to their own files under `src/app/` (portal and travel, exits, wagon, multiplayer, speakers, talk, views, town stations, the descent flow, the knight frame, pets, cooking, campfire, the monk, mage and fighter techniques, and others) plus `src/ui/settingsMenu.ts`. Each takes what it needs from main.ts through one `deps` object. No behaviour change.
-
-### v0.16 changelog, part 68: the last red checks (Mike 2026-11-10, "Repair")
-- Natalie's first meeting: the hero stayed in shot through the cinematic (the camera turned the body back on each frame). The hero now steps out of frame as intended.
-- Townsfolk paths: walkers no longer cut through lamp posts, benches, the grindstone or the corners of buildings. Things standing close together are walked round as one, and the first and last steps of a walk are checked too.
-- Below: on a slow frame a goblin's sling stone or arrow could fly straight through you (it moved over a metre a frame and only its end point was checked). The whole step is checked now, so slow phones get hit too.
-- Tests: the skyrunner, camera and town checks wait on the game instead of a fixed time, so a slow machine no longer fails them; the town check names who clipped what.
-
-### v0.16 changelog, part 67: full test run repairs (Mike 2026-11-09, "Do all")
 ### v0.16 changelog, part 66: crowns are real, 500 to start (Mike 2026-11-09)
 - The free shop is over (the v0.06 debug purse). Prices are paid in crowns, and the purse shows what you carry.
 - A new game, and a new hero after a fall or retiring, starts with 500 crowns (plus the patrons' 20 once they give it).

@@ -1,0 +1,28 @@
+{
+  "format": "lore-bundle",
+  "schemaVersion": 1,
+  "world": { "id": "artheria", "name": "Artheria", "summary": "A world of ruins, lanterns and old gods." },
+  "exportedAt": "2026-12-16T17:00:00.000Z",
+  "source": { "app": "tavern-screen", "version": "1.2.0" },
+  "includesGmNotes": true,
+  "entities": [
+    {
+      "id": "character.mirela", "kind": "character", "name": "Mirela", "aliases": ["the innkeeper"],
+      "summary": "Runs the Lantern Inn.", "role": "Innkeeper", "race": "Human", "pronouns": "she/her",
+      "location": "location.lantern-inn", "factions": ["faction.ash-guild"], "tags": ["npc"],
+      "body": "Keeps a ledger of every debt in town.", "gmNotes": "Pays the Ash Guild in secret.",
+      "links": [{ "to": "event.the-dark-lantern", "rel": "witnessed" }],
+      "facts": [{ "key": "status", "value": "alive", "locked": true, "source": "Session 3" }],
+      "xref": { "tavern-screen": "npc_mirela01", "texttale": "mirela" },
+      "ext": { "tavern-screen": { "mood": "suspicious", "hue": 30 } },
+      "source": "tavern-screen", "updatedAt": "2026-11-18T10:00:00.000Z"
+    },
+    { "id": "location.ashford", "kind": "location", "name": "Ashford", "locationType": "village", "region": "The River Lands" },
+    { "id": "location.lantern-inn", "kind": "location", "name": "The Lantern Inn", "locationType": "inn", "parent": "location.ashford" },
+    { "id": "faction.ash-guild", "kind": "faction", "name": "The Ash Guild", "goals": "Buy the mill.", "members": ["character.mirela"], "base": "location.ashford" },
+    { "id": "creature.fog-walker", "kind": "creature", "name": "Fog Walker", "habitat": "river fog", "danger": "medium" },
+    { "id": "item.tower-key", "kind": "item", "name": "Tower Key", "itemType": "key", "holder": "character.mirela" },
+    { "id": "event.the-dark-lantern", "kind": "event", "name": "The lantern goes dark", "when": "Three nights ago", "date": "2026-11-12", "at": "location.ashford", "participants": ["character.mirela"] },
+    { "id": "lore.tales-of-artheria", "kind": "lore", "name": "Tales of Artheria", "category": "book", "xref": { "lore-repo": "ARTHERIA.md" } }
+  ]
+}

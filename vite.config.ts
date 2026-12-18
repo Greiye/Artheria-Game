@@ -149,7 +149,8 @@ export default defineConfig({
   base: './',
   plugins: [viteSingleFile(), loreWatch(), buildStamp(), cinema(), evolution(), portraits(), aboutPage(), ...pose()],
   server: { host: true }, // also reachable from a phone on the same Wi-Fi for testing
-  build: { assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 2000 },
+  build: { target: 'es2022',   // es2022 for the top-level await in src/lore.ts
+    assetsInlineLimit: 100_000_000, chunkSizeWarningLimit: 2000 },
   // .glb slots that actually exist in public/models (so the game never requests a missing file).
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
