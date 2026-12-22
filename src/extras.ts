@@ -1,8 +1,10 @@
 import { escapeHtml, openSubmitSheet } from './submit';
 import './extras.css';
 import { portfolioHtml, postcard, download, fileSlug, type Piece } from './portfolio';
-import { sharedLore, sharedShelved } from './lore';
-import { importBundle, removeBundle, PER_SHELF, MAX_SHELVES } from './sharedLore';
+import { lore, sharedLore, sharedShelved } from './lore';
+import { importBundle, removeBundle, exportLibrary, PER_SHELF, MAX_SHELVES } from './sharedLore';
+import itemTable from '../content/items.json';
+import type { ItemFile } from './loreAdapter';
 import { SLOTS, slotInfo, slotLabel, switchTo, clearSlot, exportSlot, fileName, importInto, exportAll, importAll, backupName, lastBackupAt, dataKept } from './profiles';
 
 // Lore-first item 4 (Mike 2026-11-05): the list leads with the lore (write, your works, wiki), then the rest.
@@ -68,6 +70,7 @@ export class Extras {
       else if (b.dataset.act === 'backup') this.backup();
       else if (b.dataset.act === 'slImport') { const f = this.el.querySelector<HTMLInputElement>('#sharedFile')!; f.value = ''; f.click(); }
       else if (b.dataset.act === 'slRemove') this.removeShared(b.dataset.name ?? '');
+      else if (b.dataset.act === 'slExport') this.exportShared();
       else if (b.dataset.act === 'restore') { const f = this.el.querySelector<HTMLInputElement>('#backupFile')!; f.value = ''; f.click(); }
       else if (b.dataset.act?.startsWith('p')) this.profileAct(b.dataset.act, Number(b.dataset.slot));
     });
@@ -165,7 +168,8 @@ export class Extras {
         ${extra > 0 ? `<p class="fine">The shelves hold ${MAX_SHELVES * PER_SHELF} shared books, so ${extra} more ${extra === 1 ? 'is' : 'are'} not on a shelf. Links from other books still open them.</p>` : ''}
         ${this.note ? `<p class="prof-note" role="status">${escapeHtml(this.note)}</p>` : ''}
         <input type="file" id="sharedFile" accept="application/json,.json" style="display:none">
-        <div class="prof-acts"><button class="primary" id="sharedImport" data-act="slImport">Import a lore file</button></div>
+        <div class="prof-acts"><button class="primary" id="sharedImport" data-act="slImport">Import a lore file</button><button class="secondary" id="sharedExport" data-act="slExport">Export this library</button></div>
+        <p class="fine">Export saves the library's own books, characters, artifacts and items as one lore file (<code>.lore.json</code>) for the TTRPG Session Tool, Iron Sparrow or MLLM-Texttale. Shared lore stays out.</p>
         ${back}</div>`;
       const file = this.el.querySelector<HTMLInputElement>('#sharedFile')!;
       file.addEventListener('change', async () => {
@@ -207,6 +211,15 @@ export class Extras {
       strip.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); this.go(this.index + Math.sign(e.deltaY)); } }, { passive: false });
       this.go(this.index, true);
     }
+  }
+  /** The library as a lore bundle v1 file, the format every app imports. */
+  private exportShared() {
+    try {
+      const out = exportLibrary(lore.entries, itemTable as unknown as ItemFile);
+      download(out.name, new Blob([out.text], { type: 'application/json' }));
+      this.lastExport = out.name; this.note = `Saved ${out.name} (${out.count} entries).`;
+    } catch (err) { this.note = `Export failed: ${err instanceof Error ? err.message : err}`; }
+    this.show('shared');
   }
   private removeShared(name: string) {
     if (this.armed !== 'sl:' + name) { this.armed = 'sl:' + name; this.show('shared'); return; }

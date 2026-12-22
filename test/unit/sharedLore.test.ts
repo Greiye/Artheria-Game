@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { booksFrom, collectShared, pagesFrom, shelveShared, importBundle, loadStored, removeBundle, PER_SHELF, MAX_SHELVES, STORE_KEY, type ShelfLike } from '../../src/sharedLore';
+import { booksFrom, collectShared, pagesFrom, shelveShared, importBundle, loadStored, removeBundle, exportLibrary, EXPORT_NAME, PER_SHELF, MAX_SHELVES, STORE_KEY, type ShelfLike } from '../../src/sharedLore';
+import { fromLoreBundle } from '../../src/loreAdapter';
+import { validate } from '../../src/loreSchema';
+import type { LoreEntry } from '../../src/lore';
 
 // full.json is lore-schema's own fixture: one entity of every kind, from the TTRPG tool (tavern-screen).
 const goblin = readFileSync(fileURLToPath(new URL('../../content/creatures/goblin.md', import.meta.url)), 'utf8');
@@ -90,5 +93,29 @@ describe('shared lore', () => {
     expect(books[1].body).toContain('Flour dust.');
     expect(books[1].body).not.toContain('ghoul');
     expect(books[1].body).not.toContain('Ghoul stats');
+  });
+
+  it('exports the library as one lore file, leaving shared lore out', () => {
+    const own: LoreEntry = { id: 'natalie-bourbon', title: 'Natalie Bourbon', contributor: 'mike', credit_as: 'Mike', type: 'character', tier: 'note', words: 3, created: '2026-11-01', tags: ['town'], replyTo: [], links_out: ['old-mill'], links_in: [], dedications: [], body: 'Keeps the inn.' };
+    const mill: LoreEntry = { ...own, id: 'old-mill', title: 'The Old Mill', type: 'lore', tags: ['place'], links_out: [], body: 'The wheel is still.' };
+    const shared = booksFrom(full);
+    const items = { schemaVersion: 1 as const, items: { crossbow: { name: "Archer's Crossbow", icon: '⌖', note: 'Mind the reload.' } } };
+    const out = exportLibrary([own, mill, ...shared], items, new Date('2026-12-22T00:00:00Z'));
+    expect(out.name).toBe(EXPORT_NAME);
+    expect(out.name).toMatch(/^artheria-3d-[a-z0-9-]+\.lore\.json$/);
+    const bundle = JSON.parse(out.text);
+    expect(validate(bundle).ok).toBe(true);
+    expect(bundle.source.app).toBe('artheria-3d');
+    expect(bundle.includesGmNotes).toBe(false);
+    expect(bundle.exportedAt).toBe('2026-12-22T00:00:00.000Z');
+    expect(out.count).toBe(3);
+    expect(bundle.entities.map((e: { xref: Record<string, string> }) => e.xref['artheria-3d']).sort()).toEqual(['crossbow', 'natalie-bourbon', 'old-mill']);
+    expect(out.text).not.toContain('shared-tavern-screen');
+    // Same bytes for the same library, so exports diff cleanly.
+    expect(exportLibrary([mill, own], items, new Date('2026-12-22T00:00:00Z')).text).toBe(out.text);
+    // And the file comes back as the same books.
+    const back = fromLoreBundle(bundle);
+    expect(back.entries.map((e) => e.id).sort()).toEqual(['natalie-bourbon', 'old-mill']);
+    expect(back.items.items.crossbow.name).toBe("Archer's Crossbow");
   });
 });

@@ -2,6 +2,10 @@
 
 Per §0 rule 3 of the Video Gametool Project spec. One entry per shipped `VERSION`.
 
+## Lore export (Mike 2026-12-22)
+
+- **Extras → Shared lore → Export this library** saves the library's own books, characters, artifacts and items as one lore bundle v1 file, `artheria-3d-artheria.lore.json`, in canonical form (same library, same bytes). The TTRPG Session Tool, Iron Sparrow and MLLM-Texttale import the same file. Shared lore stays out of it, so another app never gets its own records back under this game's name. `exportLibrary()` in `src/sharedLore.ts`, test `test/unit/sharedLore.test.ts`.
+
 ## Prefab buildings (Mike 2026-12-16)
 
 - `content/buildings/*.building.json` are building files from the BuildingModule, the same files Iron Sparrow's ward generator places (copied from Iron Sparrow's starter set, merged there in #21: burgh row house, burgh tenement, watch house). The reader matches Iron Sparrow's `src/world/grid/prefab.js` field for field. `src/world/prefab.ts` reads it (no three.js); `src/world/buildings.ts` draws it.
