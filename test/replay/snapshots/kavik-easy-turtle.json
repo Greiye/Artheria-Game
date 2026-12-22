@@ -8,30 +8,35 @@
     2
   ],
   "rounds": 2,
-  "seconds": 106.47,
+  "seconds": 111.83,
   "hp": {
     "player": 0,
-    "kavik": 74
+    "kavik": 65
   },
   "moves": {
-    "kavik:axe": 2,
-    "kavik:hammer": 7,
-    "kavik:jab": 1,
-    "kavik:push": 1,
-    "kavik:shin": 5,
-    "kavik:snap": 7,
+    "kavik:axe": 5,
+    "kavik:hammer": 3,
+    "kavik:hook": 1,
+    "kavik:jab": 4,
+    "kavik:longsweep": 3,
+    "kavik:palm": 2,
+    "kavik:push": 2,
+    "kavik:shin": 4,
+    "kavik:snap": 9,
+    "kavik:straight": 2,
     "kavik:sweep": 5,
-    "kavik:throw": 3,
-    "kavik:wheel": 3,
-    "player:jab": 7,
-    "player:lowpalm": 4
+    "kavik:throw": 1,
+    "kavik:uppercut": 1,
+    "player:jab": 14,
+    "player:lowpalm": 5
   },
   "outcomes": {
-    "kavik:block(blocked)": 14,
-    "kavik:hit": 17,
-    "kavik:throw": 3,
+    "kavik:block(blocked)": 24,
+    "kavik:counter": 3,
+    "kavik:hit": 14,
+    "kavik:throw": 1,
     "player:block(blocked)": 1,
     "player:counter": 2,
-    "player:hit": 8
+    "player:hit": 16
   }
 }
