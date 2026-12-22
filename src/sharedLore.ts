@@ -5,8 +5,8 @@
 // readable book on the last shelves, labelled "Shared lore". Characters become books too, not aisle figures.
 // GM notes are never read: the adapter (src/loreAdapter.ts) and the body below both skip them.
 import type { LoreEntry } from './lore';
-import { fromLoreBundle } from './loreAdapter';
-import type { Entity, LoreBundle } from './loreSchema';
+import { fromLoreBundle, toLoreBundle, type ItemFile } from './loreAdapter';
+import { stringify, validate, type Entity, type LoreBundle } from './loreSchema';
 import { parseFrontMatter, textOnly } from './loreRemote';
 
 export const STORE_KEY = 'artheria.sharedLore.v1';
@@ -175,6 +175,23 @@ export function importBundle(name: string, text: string, storage?: Pick<Storage,
   if (json.length > MAX_STORED_CHARS) return `${name} is too big to keep on this device next to the others. Remove one first, or put it in content/shared-lore/.`;
   try { (storage ?? localStorage).setItem(STORE_KEY, json); } catch { return 'This browser would not save it (private window or storage full).'; }
   return null;
+}
+
+// ---------- export (the same lore bundle v1 the other apps read) ----------
+/** File name for an export, the same pattern in every app: <app>-<world>.lore.json */
+export const EXPORT_NAME = 'artheria-3d-artheria.lore.json';
+
+/**
+ * The game's own library (books, characters, songs, food, art) and its items as one canonical lore bundle.
+ * Shared lore (ids starting "shared-") came from another app, so it stays out: re-exporting it would hand the
+ * TTRPG tool its own records back under this game's name. Throws if the result is not a valid bundle.
+ */
+export function exportLibrary(entries: LoreEntry[], items: ItemFile | null, now = new Date()): { name: string; text: string; count: number } {
+  const own = entries.filter((e) => !e.id.startsWith('shared-'));
+  const bundle = toLoreBundle(own, items, { exportedAt: now.toISOString() });
+  const v = validate(bundle);
+  if (!v.ok) throw new Error(`export is not a valid lore bundle: ${v.errors.slice(0, 3).map((e) => `${e.path} ${e.message}`).join('; ')}`);
+  return { name: EXPORT_NAME, text: stringify(bundle), count: bundle.entities.length };
 }
 
 export function removeBundle(name: string, storage?: Pick<Storage, 'getItem' | 'setItem'>): void {
