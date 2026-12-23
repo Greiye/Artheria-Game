@@ -76,10 +76,14 @@ await G(page, () => window.__gametool.world.openDoor());   // as after Natalie (
 const lib = await G(page, () => {
   const L = window.__gametool.library;
   const g = window.__gametool.world.scene.getObjectByName('library-interior');
-  return { books: [...L.redBooks.keys()].length, arts: [...L.artifacts.keys()], exit: !!L.exitDoor, furniture: g.children.filter((c) => c.name === 'library-furniture').length, tris: g.children.filter((c) => c.name === 'library-furniture').reduce((n, c) => n + (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3, 0) };
+  const keys = [...L.redBooks.keys()];
+  return { books: keys.filter((k) => !k.startsWith('shared-')).length, shared: keys.filter((k) => k.startsWith('shared-')).length, arts: [...L.artifacts.keys()], exit: !!L.exitDoor, furniture: g.children.filter((c) => c.name === 'library-furniture').length, tris: g.children.filter((c) => c.name === 'library-furniture').reduce((n, c) => n + (c.geometry.index ? c.geometry.index.count : c.geometry.attributes.position.count) / 3, 0) };
 });
 check('F5.1 12 shelves, clutter and a small exit door inside', lib.exit && lib.furniture > 0 && lib.tris >= 12 * 8 * 12 && real.shelves.length === 12, JSON.stringify(lib));
 check('F5.2 every red book on the shelves is in the scene', lib.books === lorebooks.length, `${lib.books}/${lorebooks.length}`);
+// Shared lore (src/sharedLore.ts): the TTRPG tool's creature and table pages also stand on the shelves, as "shared-" books.
+const sharedPages = ['content/creatures', 'content/table'].flatMap((d) => fs.readdirSync(d).filter((f) => f.endsWith('.md') && !/^(readme|_)/i.test(f)));
+check('F5.2 shared lore pages are on the shelves too', sharedPages.length === 0 || lib.shared >= 1, `${lib.shared} shared books, ${sharedPages.length} pages`);
 
 // Aim at something: put the player 1.2 m in front of it, looking at its centre.
 const aimAt = (page, getter) => G(page, (src) => {
