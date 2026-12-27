@@ -194,7 +194,7 @@ check('Esc leaves the run, back by the perch', left && at < 1.5, at.toFixed(2));
 check('Record saved (runs, wins, kills)', await G(page, () => { const r = JSON.parse(localStorage.getItem('gametool.sky')); return r.runs >= 5 && r.wins >= 2 && r.kills >= 1; }));
 
 // Touch: the stick and buttons show on a phone.
-const t = await (await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true })).newPage();
+const t = await (await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, permissions: ['accelerometer', 'gyroscope'] })).newPage();
 await t.route(/^https?:/, (r) => r.abort());
 await t.goto('file://' + file);
 await t.waitForFunction(() => window.__gametool, null, { timeout: 90000 });

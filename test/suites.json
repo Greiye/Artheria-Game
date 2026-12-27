@@ -122,6 +122,7 @@
     "e2e-wagon",
     "e2e-i18n",
     "e2e-langfolk",
-    "e2e-game-portals"
+    "e2e-game-portals",
+    "e2e-monk-deck"
   ]
 }
